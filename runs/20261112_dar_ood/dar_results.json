@@ -155,6 +155,10 @@
    "auc": 1.0,
    "rescue_higher": false,
    "p": 0.009523809523809525
+  },
+  "solo_false_alarms_by_family": {
+   "External solid": 3,
+   "ExtCTSat": 1
   }
  },
  "A5": {
@@ -360,7 +364,7 @@
    "n_rescues": 5
   },
   "H-AR8": {
-   "verdict": "PARTLY REJECTED",
+   "verdict": "REJECTED",
    "non_d1_all_below_0p80": false,
    "d1_energy_auc": 1.0
   }

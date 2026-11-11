@@ -880,4 +880,21 @@
 - **Decision Rule 1 applied:** Because H-AR6 holds on Plant B (100.0% below pickup), the paper's transfer limitation is confirmed as: *"the AI-alone path keeps its low-current sensitivity on plant B but loses its security against external faults with CT saturation"*.
 
 
+### 2026-11-12 01:10 - Correction to Step 1: scenario family matching for Plant B solo false alarms
+- **Bug fixed:** In `tools/dar_ai_rescue_audit.py`, false-alarm category breakdown and H-AR7 matching previously matched Plant-A display category strings (`External CT-sat`), whereas Plant B traces carry scenario names (`Stress_ExtCTSat_*`, `External_*`, `Stress_ExtInInrush`). The previous code misclassified 23 ExtCTSat traces into inrush transients, giving a distorted 37 / 27 count.
+- **Corrected breakdown (matched by scenario family across all sets):**
+  - Plant B solo false trips (n=87): ExtCTSat = 60, External solid = 23, ExtInInrush = 4.
+  - ExtCTSat + External solid share: (60 + 23) / 87 = 83 / 87 = **95.4 %** (>= 80 %: **TRUE**).
+  - Median longest run above tau_solo: 46 samples (>= 100: **FALSE**).
+- **Corrected verdicts:**
+  - **H-AR7:** **PARTLY REJECTED** (share 95.4 % >= 80 % is confirmed; duration is shorter at 46 samples).
+  - **H-AR8:** **REJECTED** on both sets (the hypothesis permitted *only* D1 energy to reach AUC >= 0.80; `longest_run` reached AUC 0.958 on OOD and 0.961 on Plant B).
+  - **Decision Rule 1:** Stands unchanged (H-AR6 confirmed on Plant B at 100.0 %).
+- **Note on A6 sample sizes:**
+  - OOD A6 AUCs rest on n=5 rescues vs n=4 false alarms (not statistically interpretable; reported descriptively only).
+  - Plant B A6 AUCs rest on n=11 rescues vs n=87 false alarms (post-hoc only).
+  - On the full Plant-A CV, `longest_run` AUC was 0.725 (below 0.80); the elevated AUC on OOD and Plant B is an artifact of small n and strong selection against fast-clearing external faults.
+
+
+
 

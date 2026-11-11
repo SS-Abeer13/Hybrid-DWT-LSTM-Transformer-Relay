@@ -44,7 +44,7 @@ A6 solo rescues vs solo false alarms: can one quantity tell them apart? (AUC, di
   h2_ratio_max       rescue median     0.016 | false-alarm median     0.303 | AUC 0.774 (rescue lower) | Mann-Whitney p = 0.0032
   d1_energy_max      rescue median     0.001 | false-alarm median     0.012 | AUC 0.900 (rescue lower) | Mann-Whitney p = 1.7e-05
   rule 1: best AUC 0.961 -> a quantity separates them (>= 0.80): report as POST-HOC observation, not a trip rule
-  solo false alarms by category: {'External': 23, 'Stress_ExtCTSat_AG': 8, 'Stress_ExtCTSat_ABC': 8, 'Stress_ExtCTSat_BCG': 7, 'Stress_ExtCTSat_ABCG': 7, 'Stress_ExtCTSat_BG': 6, 'Stress_ExtCTSat_AC': 6, 'Stress_ExtCTSat_ABG': 6}
+  solo false alarms by scenario family: {'ExtCTSat': 60, 'External solid': 23, 'ExtInInrush': 4}
 
 A5 hybrid success among faults the 87T never trips (sensitivity-missed set), by physical condition; Wilson 95 %
   category:
@@ -80,8 +80,8 @@ A5 hybrid success among faults the 87T never trips (sensitivity-missed set), by 
 
 Hypotheses (as pre-registered)
   H-AR6: Id below pickup on all phases 100.0 % (>= 90 %: True) -> CONFIRMED
-  H-AR7: external CT-sat / solid share 69.0 % (>= 80 %: False); median longest run 46 (>= 100: False) -> REJECTED
-  H-AR8: non-D1 AUCs < 0.80 (False), D1 AUC >= 0.80 (True) -> PARTLY REJECTED
+  H-AR7: external CT-sat / solid share 95.4 % (>= 80 %: True); median longest run 46 (>= 100: False) -> PARTLY REJECTED
+  H-AR8: non-D1 AUCs < 0.80 (False), D1 AUC >= 0.80 (True) -> REJECTED
 
 Decision Rule 1 check: H-AR6 on Plant B is CONFIRMED -> Paper wording: 'the AI-alone path keeps its low-current sensitivity on plant B but loses its security against external faults with CT saturation'
 

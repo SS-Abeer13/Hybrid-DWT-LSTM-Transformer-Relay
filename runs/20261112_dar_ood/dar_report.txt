@@ -44,7 +44,7 @@ A6 solo rescues vs solo false alarms: can one quantity tell them apart? (AUC, di
   h2_ratio_max       rescue median     0.238 | false-alarm median     0.514 | AUC 0.750 (rescue lower) | Mann-Whitney p = 0.26
   d1_energy_max      rescue median     0.001 | false-alarm median     0.032 | AUC 1.000 (rescue lower) | Mann-Whitney p = 0.0095
   rule 1: best AUC 1.000 -> a quantity separates them (>= 0.80): report as POST-HOC observation, not a trip rule
-  solo false alarms by category: {'External solid': 3, 'External CT-sat': 1}
+  solo false alarms by scenario family: {'External solid': 3, 'ExtCTSat': 1}
 
 A5 hybrid success among faults the 87T never trips (sensitivity-missed set), by physical condition; Wilson 95 %
   category:
@@ -75,6 +75,6 @@ A5 hybrid success among faults the 87T never trips (sensitivity-missed set), by 
 
 Hypotheses (as pre-registered)
   H-AR6: Id below pickup on all phases 100.0 % (>= 90 %: True) -> CONFIRMED
-  H-AR8: non-D1 AUCs < 0.80 (False), D1 AUC >= 0.80 (True) -> PARTLY REJECTED
+  H-AR8: non-D1 AUCs < 0.80 (False), D1 AUC >= 0.80 (True) -> REJECTED
 
 Files: dar_cases.csv (92 rows = every off-diagonal / disagreement row with its parameters), dar_results.json, fig_dar_*.png

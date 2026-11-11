@@ -154,6 +154,11 @@
    "auc": 0.8996865203761756,
    "rescue_higher": false,
    "p": 1.7147108790561073e-05
+  },
+  "solo_false_alarms_by_family": {
+   "ExtCTSat": 60,
+   "External solid": 23,
+   "ExtInInrush": 4
   }
  },
  "A5": {
@@ -409,12 +414,14 @@
    "n_rescues": 11
   },
   "H-AR7": {
-   "verdict": "REJECTED",
-   "external_share_pct": 68.96551724137932,
-   "median_longest_run": 46.0
+   "verdict": "PARTLY REJECTED",
+   "external_share_pct": 95.40229885057471,
+   "median_longest_run": 46.0,
+   "ext_ct_solid_count": 83,
+   "total_solo_fa": 87
   },
   "H-AR8": {
-   "verdict": "PARTLY REJECTED",
+   "verdict": "REJECTED",
    "non_d1_all_below_0p80": false,
    "d1_energy_auc": 0.8996865203761756
   }

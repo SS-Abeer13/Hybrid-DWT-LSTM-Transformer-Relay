@@ -181,6 +181,24 @@ def operating_point(prim, sec, onset, plant="A"):
             "id_max_pu": float(np.nanmax(idr[post])), "below_pickup_all_phases": bool(np.nanmax(idr[post]) <= R.I_PICKUP)}, a["vote"]
 
 
+def scenario_family(scen: str, cat: str = "") -> str:
+    s = str(scen).lower()
+    c = str(cat).lower()
+    if "extctsat" in s or "ct-sat" in c or "ctsat" in c:
+        return "ExtCTSat"
+    if "ininrush" in s or "in inrush" in c:
+        return "ExtInInrush"
+    if s.startswith("external") or "external solid" in c or c == "external":
+        return "External solid"
+    if "hiz" in s or "hiz" in c:
+        return "Internal HiZ"
+    if "faultininrush" in s or "fault in inrush" in c:
+        return "Fault in inrush"
+    if "solid" in s or "solid" in c:
+        return "Internal solid"
+    return cat or scen
+
+
 def tertile_labels(vals):
     v = np.asarray(vals, dtype=float); q = np.nanpercentile(v, [100 / 3, 200 / 3])
     return [("T1" if x <= q[0] else "T2" if x <= q[1] else "T3") if np.isfinite(x) else "nan" for x in v], q
@@ -575,8 +593,9 @@ def cmd_analyse(args):
         best = max(J["A6"].values(), key=lambda d: d["auc"])["auc"]
         say(f"  rule 1: best AUC {best:.3f} -> " + ("a quantity separates them (>= 0.80): report as POST-HOC observation, not a trip rule" if best >= 0.80
                                                     else "no quantity reaches 0.80: the score alone cannot tell a rescue from a false alarm; no persistence claim"))
-        fa_cats = Counter(r["category"] for r in solo_fa)
-        say(f"  solo false alarms by category: {dict(fa_cats.most_common(8))}")
+        fa_cats = Counter(scenario_family(r["scenario"], r["category"]) for r in solo_fa)
+        say(f"  solo false alarms by scenario family: {dict(fa_cats.most_common(8))}")
+        J["A6"]["solo_false_alarms_by_family"] = dict(fa_cats.most_common(8))
     say()
 
     # ---------------- A4 sweep (CV only)
@@ -739,22 +758,23 @@ def cmd_analyse(args):
         J["hypotheses"]["H-AR6"] = {"verdict": "CONFIRMED" if h6 else "REJECTED", "below_pickup_pct": bp_pct, "n_rescues": len(sens)}
 
         if args.set == "plantb":
-            ext_ct_solid = [x for x in solo_fa if x["category"] in ("External CT-sat", "External solid") or x["scenario"].startswith(("External_ExtCTSat", "External_Solid", "Stress_ExtCTSat"))]
+            ext_ct_solid = [x for x in solo_fa if scenario_family(x["scenario"], x["category"]) in ("ExtCTSat", "External solid")]
             ext_pct = float(100 * len(ext_ct_solid) / len(solo_fa)) if solo_fa else 0.0
             med_run = float(np.median([x["longest_run"] for x in solo_fa])) if solo_fa else 0.0
             h7_1, h7_2 = (ext_pct >= 80.0, med_run >= 100.0)
-            h7 = h7_1 and h7_2
-            say(f"  H-AR7: external CT-sat / solid share {ext_pct:.1f} % (>= 80 %: {h7_1}); median longest run {med_run:.0f} (>= 100: {h7_2}) -> "
-                f"{'CONFIRMED' if h7 else 'PARTLY REJECTED' if (h7_1 or h7_2) else 'REJECTED'}")
-            J["hypotheses"]["H-AR7"] = {"verdict": "CONFIRMED" if h7 else "PARTLY REJECTED" if (h7_1 or h7_2) else "REJECTED",
-                                        "external_share_pct": ext_pct, "median_longest_run": med_run}
+            h7_verdict = "CONFIRMED" if (h7_1 and h7_2) else "PARTLY REJECTED" if (h7_1 or h7_2) else "REJECTED"
+            say(f"  H-AR7: external CT-sat / solid share {ext_pct:.1f} % (>= 80 %: {h7_1}); median longest run {med_run:.0f} (>= 100: {h7_2}) -> {h7_verdict}")
+            J["hypotheses"]["H-AR7"] = {"verdict": h7_verdict,
+                                        "external_share_pct": ext_pct, "median_longest_run": med_run,
+                                        "ext_ct_solid_count": len(ext_ct_solid), "total_solo_fa": len(solo_fa)}
 
         if solo_rescue and solo_fa:
             non_d1_all_below = all(J["A6"][q]["auc"] < 0.80 for q in ("longest_run", "peak_logit_margin", "h2_ratio_max"))
             d1_above = J["A6"].get("d1_energy_max", {}).get("auc", 0.0) >= 0.80
             h8 = non_d1_all_below and d1_above
-            say(f"  H-AR8: non-D1 AUCs < 0.80 ({non_d1_all_below}), D1 AUC >= 0.80 ({d1_above}) -> {'CONFIRMED' if h8 else 'PARTLY REJECTED' if (non_d1_all_below or d1_above) else 'REJECTED'}")
-            J["hypotheses"]["H-AR8"] = {"verdict": "CONFIRMED" if h8 else "PARTLY REJECTED" if (non_d1_all_below or d1_above) else "REJECTED",
+            h8_verdict = "CONFIRMED" if h8 else "REJECTED"
+            say(f"  H-AR8: non-D1 AUCs < 0.80 ({non_d1_all_below}), D1 AUC >= 0.80 ({d1_above}) -> {h8_verdict}")
+            J["hypotheses"]["H-AR8"] = {"verdict": h8_verdict,
                                         "non_d1_all_below_0p80": bool(non_d1_all_below), "d1_energy_auc": float(J["A6"].get("d1_energy_max", {}).get("auc", 0.0))}
 
         if args.set == "plantb":
