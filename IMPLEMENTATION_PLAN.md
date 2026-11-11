@@ -895,6 +895,64 @@
   - Plant B A6 AUCs rest on n=11 rescues vs n=87 false alarms (post-hoc only).
   - On the full Plant-A CV, `longest_run` AUC was 0.725 (below 0.80); the elevated AUC on OOD and Plant B is an artifact of small n and strong selection against fast-clearing external faults.
 
+### 2026-11-12 01:12 - Step 2 pre-registration: Raw-current LSTM ablation (Plan V5-DAR)
+- **Question:** Is the DWT front-end necessary? Table B covers DWT features + other classifiers; this ablation tests the identical LSTM directly on plant-compensated per-unit differential currents without DWT.
+- **Protocol & Design (fixed now, before running):**
+  - Input: plant-compensated per-unit differential current (`features12.plant_compensated_diff`, 3 channels). No extra normalization.
+  - Receptive field and decision timing: sequence of 63 samples x 3 channels ending at decision sample $s$ ($s-62 \dots s$, identical to the deployed 32 feature rows x 32-sample DWT window). Asserted in code against `train_trace_split.decision_sample` before training.
+  - Architecture: same `TransformerProtectionLSTM` (input_size 3, hidden 64, 2 layers, dropout 0.22, bidirectional False).
+  - Training routine & budget: batch 256, lr 1e-3, weight decay 1e-4, 25 epochs max, patience 5 on validation AUC, train stride 8, onset+8 labels.
+  - Cross-validation: same 3 seeds x 5 folds as deployed (`lstm_models/baselines/cv.py`, `check_folds_match_reference`).
+  - Relay logic & thresholds: same plateau threshold rule for AI and AI-alone thresholds on each fold's validation traces, dwell 20.
+  - Cache: `runs/20261112_raw_lstm_cv/raw_cache.npz` (3,332 traces, order and fingerprints asserted against `runs/20261029_v5_cv5_seeds/traces_cache.npz`).
+  - Output: `runs/20261112_raw_lstm_cv/` (per-fold `result.json` in identical format, plus summary and statistics).
+  - Statistics: exact McNemar on (seed, fold, trace), raw-LSTM hybrid vs deployed hybrid (dependability, security, rescue rate on the D-AR sensitivity-missed set), Holm over 3 tests. Also report standalone ("LSTM alone") rows descriptively.
+- **Hypothesis (pre-registered before training):**
+  - **H-AR9:** The raw-current LSTM hybrid is significantly less dependable than the deployed DWT-LSTM hybrid (by >= 2 pt) and not significantly more secure.
+- **Decision rules:**
+  1. Significantly worse on dependability and not better on security: the paper states "the DWT front-end contributes <measured> pt of dependability at equal security".
+  2. Not significantly different on either: the paper states "the DWT front-end is not shown to be necessary on this bench". The DWT is then justified only by cost / latency, if at all.
+  3. Significantly better on >= 1 metric and not worse on the other: report it plainly ("a raw-current LSTM matches or beats the DWT-LSTM"). It goes into the abstract-level discussion, and the author decides the framing. No re-tuning of the raw model in either direction.
+  4. Training failure (validation AUC < 0.95 on any fold): report as measured, with no extra epochs or learning-rate changes. One rerun is allowed only for a crash, never for a bad score.
+
+### 2026-11-12 02:05 - D-AR Step 2 Complete: Raw-Current LSTM Ablation Results
+
+- **Run Artifacts:**
+  - Cache: `runs/20261112_raw_lstm_cv/raw_cache.npz` (3,332 traces, exact fingerprint match and order vs `runs/20261029_v5_cv5_seeds/traces_cache.npz`).
+  - Code: `lstm_models/train_cv_raw.py` (importing existing modules; `train_trace_split.py` untouched).
+  - Timing assertion: verified that raw sliding window (63 samples x 3 channels) ending sample equals `train_trace_split.decision_sample(s) = s + 63` across all traces.
+  - Fold verification: test IDs across all 15 fold-models match reference `runs/20261029_v5_cv5_seeds/seed_{seed}/fold{k}/result.json` exactly.
+  - Training: 15 fold-models (3 seeds x 5 folds) converged with early stopping at epochs 9–17. Best validation window AUC ranged 0.9990 to 0.9997 (Rule 4 check passed; no fold < 0.95).
+
+- **Pooled Headline Results (15 fold-models, 9,714 evaluation instances):**
+  - **87T alone:** Dependability 80.34 %, Security 63.41 %, Missed 405, False trips 2,181, Pre-fault trips 333, Median operate time 1.2 ms (<=1 cycle 99.8 %).
+  - **LSTM alone (raw):** Dependability 98.48 %, Security 95.91 %, Missed 52, False trips 244, Pre-fault trips 5, Median operate time 16.2 ms (<=1 cycle 81.5 %).
+  - **Hybrid (87T gate):** Dependability 88.94 %, Security 99.65 %, Missed 415, False trips 21, Pre-fault trips 0, Median operate time 16.2 ms (<=1 cycle 80.9 %).
+  - **Hybrid + AI-alone path (Proposed logic):** Dependability 95.02 % (mean 95.02 +/- 3.58 %, min 86.35 %, max 98.40 %), Security 98.73 % (mean 98.73 +/- 0.62 %, min 97.23 %, max 99.50 %), Missed 187, False trips 76, Pre-fault trips 0, Median operate time 16.9 ms (<=1 cycle 76.7 %, <=2 cycles 98.7 %).
+
+- **Paired Exact McNemar Significance Tests (Raw-LSTM Hybrid vs Deployed DWT-LSTM Hybrid):**
+  - **Dependability** (fault traces, $n=3,753$):
+    - Deployed DWT-LSTM: 92.99 % (3,490 / 3,753)
+    - Raw-Current LSTM: 95.02 % (3,566 / 3,753)
+    - Difference: **+2.03 pt** (Discordant pairs: 75 deployed-only vs 151 raw-only)
+    - $p_{\text{raw}} = 4.79 \times 10^{-7}$, $p_{\text{Holm}} = 1.44 \times 10^{-6}$ (**Statistically Significant**)
+  - **Security** (healthy traces, $n=5,961$):
+    - Deployed DWT-LSTM: 98.96 % (5,899 / 5,961)
+    - Raw-Current LSTM: 98.73 % (5,885 / 5,961)
+    - Difference: **-0.23 pt** (Discordant pairs: 69 deployed-only vs 55 raw-only)
+    - $p_{\text{raw}} = 0.243$, $p_{\text{Holm}} = 0.243$ (**Not Statistically Significant**)
+  - **Sensitivity Rescue Rate** ($n=405$ faults the 87T never trips):
+    - Deployed DWT-LSTM: 42.72 % (173 / 405)
+    - Raw-Current LSTM: 56.30 % (228 / 405)
+    - Difference: **+13.58 pt** (Discordant pairs: 71 deployed-only vs 126 raw-only)
+    - $p_{\text{raw}} = 1.09 \times 10^{-4}$, $p_{\text{Holm}} = 2.17 \times 10^{-4}$ (**Statistically Significant**)
+
+- **Hypothesis & Decision Rule Verdicts:**
+  - **H-AR9: REJECTED.** The raw-current LSTM hybrid is significantly *more* dependable (+2.03 pt, $p < 10^{-5}$) at statistically equivalent security ($p = 0.243$), and achieves +13.58 pt higher rescue rate on internal faults missed by the 87T.
+  - **Decision Rule 3 FIRED:** *"Significantly better on >= 1 metric and not worse on the other: report it plainly ('a raw-current LSTM matches or beats the DWT-LSTM'). It goes into the abstract-level discussion, and the author decides the framing. No re-tuning of the raw model in either direction."*
+
+
+
 
 
 

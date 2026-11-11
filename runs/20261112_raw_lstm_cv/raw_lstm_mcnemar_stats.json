@@ -1,0 +1,69 @@
+{
+  "tests": {
+    "Dependability": {
+      "name": "Dependability",
+      "n": 3753,
+      "ref_correct": 3490,
+      "raw_correct": 3566,
+      "ref_pct": 92.99227284838796,
+      "raw_pct": 95.01731947775113,
+      "diff_pt": 2.0250466293631746,
+      "both_correct": 3415,
+      "ref_only_correct": 75,
+      "raw_only_correct": 151,
+      "both_incorrect": 112,
+      "n_discordant": 226,
+      "p_raw": 4.785334218267283e-07,
+      "p_holm": 1.4356002654801848e-06,
+      "significant_05": true
+    },
+    "Security": {
+      "name": "Security",
+      "n": 5961,
+      "ref_correct": 5899,
+      "raw_correct": 5885,
+      "ref_pct": 98.95990605603087,
+      "raw_pct": 98.72504613319913,
+      "diff_pt": -0.2348599228317454,
+      "both_correct": 5830,
+      "ref_only_correct": 69,
+      "raw_only_correct": 55,
+      "both_incorrect": 7,
+      "n_discordant": 124,
+      "p_raw": 0.24292283198051137,
+      "p_holm": 0.24292283198051137,
+      "significant_05": false
+    },
+    "Sensitivity rescue rate": {
+      "name": "Sensitivity rescue rate",
+      "n": 405,
+      "ref_correct": 173,
+      "raw_correct": 228,
+      "ref_pct": 42.71604938271605,
+      "raw_pct": 56.2962962962963,
+      "diff_pt": 13.580246913580247,
+      "both_correct": 102,
+      "ref_only_correct": 71,
+      "raw_only_correct": 126,
+      "both_incorrect": 106,
+      "n_discordant": 197,
+      "p_raw": 0.00010864105561866937,
+      "p_holm": 0.00021728211123733874,
+      "significant_05": true
+    }
+  },
+  "h_ar9": {
+    "hypothesis": "the raw-current LSTM hybrid is significantly less dependable than the deployed DWT-LSTM hybrid (by >= 2 pt) and not significantly more secure",
+    "verdict": "REJECTED",
+    "dependability_diff_pt": 2.0250466293631746,
+    "dependability_p_holm": 1.4356002654801848e-06,
+    "security_diff_pt": -0.2348599228317454,
+    "security_p_holm": 0.24292283198051137,
+    "rescue_rate_diff_pt": 13.580246913580247,
+    "rescue_rate_p_holm": 0.00021728211123733874
+  },
+  "decision": {
+    "rule": 3,
+    "text": "Rule 3 fired: report plainly ('a raw-current LSTM matches or beats the DWT-LSTM'). It goes into the abstract-level discussion, and the author decides the framing. No re-tuning of the raw model in either direction."
+  }
+}
