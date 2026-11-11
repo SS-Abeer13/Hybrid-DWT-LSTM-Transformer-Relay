@@ -1,0 +1,124 @@
+D-AR: AI-rescue mechanism audit (protocol and hypotheses written before running: IMPLEMENTATION_PLAN.md, 2026-11-11 22:58)
+Plant-A CV, 3 seeds x 5 folds, deployed 'Hybrid + AI-alone path'; undetectable faults (< 0.05 pu) excluded; no retraining, no tuning.
+
+A0 reproduction: recomputed decisions equal the saved rows on 9996 / 9996 rows (100.000 %); gate >= 99.9 %: PASS
+Rows: 3753 fault, 5961 healthy. Hybrid 92.99 / 98.96; R1 (87T alone) 80.34 / 63.41
+
+A1 overlap matrix vs R1 = 87T alone (all detectable rows)
+  fault  | R1 early (pre-fault trip)  | hybrid right | n =   333 | hybrid first path: {'gate': 333}
+  fault  | R1 never trips             | hybrid right | n =   173 | hybrid first path: {'solo': 173}
+  fault  | R1 never trips             | hybrid wrong | n =   232 | hybrid first path: {None: 232}
+  fault  | R1 right                   | hybrid right | n =  2984 | hybrid first path: {'gate': 2390, 'highset': 594}
+  fault  | R1 right                   | hybrid wrong | n =    31 | hybrid first path: {None: 31}
+  health | R1 false trip              | hybrid false trip | n =    39 | hybrid first path: {'gate': 34, 'solo': 5}
+  health | R1 false trip              | hybrid quiet      | n =  2142 | hybrid first path: {None: 2142}
+  health | R1 quiet                   | hybrid false trip | n =    23 | hybrid first path: {'solo': 23}
+  health | R1 quiet                   | hybrid quiet      | n =  3757 | hybrid first path: {None: 3757}
+  timing rescues 333 (categories {'Fault in inrush': 333})
+  sensitivity rescues 173 (categories {'Internal LV solid': 103, 'Internal HiZ': 70})
+  AI false alarms (healthy, R1 quiet, hybrid trips): 23; solo-first false trips overall: 28
+
+A1 overlap matrix vs R2 = validation-tuned harmonic 87T, extended grid (common set)
+  fault   n = 3717: R2 92.79 %, hybrid 92.95 %; R2-only correct 104, hybrid-only correct 110, exact McNemar p = 0.733
+           hybrid-only correct by category: {'SOTF': 49, 'Fault in inrush': 34, 'Internal HiZ': 18, 'Internal LV solid': 9}
+           R2-only correct by category:     {'Internal LV solid': 64, 'Internal HiZ': 39, 'SOTF': 1}
+  healthy n = 5910: R2 98.93 %, hybrid 98.95 %; R2-only correct 53, hybrid-only correct 54, exact McNemar p = 1
+           hybrid-only correct by category: {'External in inrush': 44, 'External CT-sat': 6, 'Inrush no-load': 3, 'Inrush loaded': 1}
+           R2-only correct by category:     {'External in inrush': 26, 'External solid': 14, 'External CT-sat': 12, 'Inrush no-load': 1}
+
+A2 87T operating point (relay87t.analyse on the raw CT currents; margin = Id - max(pickup, slope(Ir)), max from one cycle after onset)
+  consistency: recomputed 87T vote differs from the cached vote on 0 of 1251 fault traces
+  sensitivity rescues                  n =  173: binding {'pickup': 173}; Id below pickup on all phases 173 (100.0 %); median Id_max 0.235 pu, median margin -0.065 pu
+  R1-never-trips, hybrid also wrong    n =  232: binding {'pickup': 229, 'slope': 3}; Id below pickup on all phases 232 (100.0 %); median Id_max 0.165 pu, median margin -0.135 pu
+  timing rescues                       n =  333: binding {'slope': 249, 'pickup': 84}; Id below pickup on all phases 0 (0.0 %); median Id_max 2.837 pu, median margin +2.382 pu
+
+A3 score audit of every solo-first trip (confirmed score c = min of last 20 outputs)
+  solo-path fault trips (rescues)  n =  173: longest run above tau_solo median 741 samples [IQR 263-956], peak logit margin median 2.28
+  solo-path false trips            n =   28: longest run above tau_solo median 241 samples [IQR 51-558], peak logit margin median 1.96
+  solo rescues: operate time after onset median 40.0 ms, p90 55.3 ms, max 505.0 ms
+  sensitivity rescues by first path: {'solo': 173}; timing rescues by first path: {'gate': 333}
+
+A6 solo rescues vs solo false alarms: can one quantity tell them apart? (AUC, direction-free = max(AUC, 1-AUC))
+  longest_run        rescue median   741.000 | false-alarm median   241.000 | AUC 0.725 (rescue higher) | Mann-Whitney p = 0.00014
+  peak_logit_margin  rescue median     2.285 | false-alarm median     1.962 | AUC 0.550 (rescue higher) | Mann-Whitney p = 0.39
+  h2_ratio_max       rescue median     0.144 | false-alarm median     0.363 | AUC 0.661 (rescue lower) | Mann-Whitney p = 0.0064
+  d1_energy_max      rescue median     0.001 | false-alarm median     0.005 | AUC 0.835 (rescue lower) | Mann-Whitney p = 1.3e-08
+  rule 1: best AUC 0.835 -> a quantity separates them (>= 0.80): report as POST-HOC observation, not a trip rule
+  solo false alarms by category: {'External solid': 14, 'External CT-sat': 12, 'External in inrush': 2}
+
+A4 trade-off (DESCRIPTIVE, test rows, not used to choose anything): AI-alone threshold sweep at each fold's gated threshold and dwell 20
+  tau_solo     0.99: dep  96.03 sec  98.34 | missed  149 false   99 | solo-first: faults 1050, false   74
+  tau_solo    0.993: dep  95.68 sec  98.47 | missed  162 false   91 | solo-first: faults  916, false   65
+  tau_solo    0.995: dep  95.55 sec  98.54 | missed  167 false   87 | solo-first: faults  672, false   59
+  tau_solo    0.997: dep  95.20 sec  98.66 | missed  180 false   80 | solo-first: faults  373, false   49
+  tau_solo    0.998: dep  95.04 sec  98.74 | missed  186 false   75 | solo-first: faults  344, false   43
+  tau_solo    0.999: dep  94.43 sec  98.93 | missed  209 false   64 | solo-first: faults  230, false   30
+  tau_solo   0.9995: dep  93.74 sec  99.04 | missed  235 false   57 | solo-first: faults  204, false   23
+  tau_solo   0.9999: dep  92.19 sec  99.16 | missed  293 false   50 | solo-first: faults  144, false   16
+  tau_solo  0.99995: dep  91.39 sec  99.21 | missed  323 false   47 | solo-first: faults  113, false   13
+  tau_solo      off: dep  88.38 sec  99.43 | missed  436 false   34 | solo-first: faults    0, false    0
+  deployed per-fold thresholds   : dep  92.99 sec  98.96 (must equal the headline)
+  dwell sweep at the deployed per-fold thresholds:
+    dwell  10 (  6.2 ms): dep  93.47 sec  98.41 | missed  245 false   95
+    dwell  20 ( 12.5 ms): dep  92.99 sec  98.96 | missed  263 false   62
+    dwell  30 ( 18.8 ms): dep  92.54 sec  99.36 | missed  280 false   38
+    dwell  40 ( 25.0 ms): dep  92.46 sec  99.50 | missed  283 false   30
+
+A5 hybrid success among faults the 87T never trips (sensitivity-missed set), by physical condition; Wilson 95 %
+  category:
+     Internal HiZ           87T-missed  228 of   465 faults | hybrid rescues   70 =  30.7 % [ 25.1,  37.0]
+     Internal LV solid      87T-missed  177 of  1518 faults | hybrid rescues  103 =  58.2 % [ 50.8,  65.2]
+  hizBin:
+     0.0                    87T-missed  177 of  3288 faults | hybrid rescues  103 =  58.2 % [ 50.8,  65.2]
+     1.0                    87T-missed    9 of   240 faults | hybrid rescues    6 =  66.7 % [ 35.4,  87.9]
+     2.0                    87T-missed  213 of   219 faults | hybrid rescues   64 =  30.0 % [ 24.3,  36.5]
+     3.0                    87T-missed    6 of     6 faults | hybrid rescues    0 =   0.0 % [  0.0,  39.0]
+  faultType:
+     AB                     87T-missed   51 of   675 faults | hybrid rescues   15 =  29.4 % [ 18.7,  43.0]
+     ABC                    87T-missed   60 of   441 faults | hybrid rescues   18 =  30.0 % [ 19.9,  42.5]
+     ABCG                   87T-missed    3 of   225 faults | hybrid rescues    1 =  33.3 % [  6.1,  79.2]
+     ABG                    87T-missed   15 of   558 faults | hybrid rescues   13 =  86.7 % [ 62.1,  96.3]
+     AC                     87T-missed   60 of   318 faults | hybrid rescues   20 =  33.3 % [ 22.7,  45.9]
+     ACG                    87T-missed   15 of   225 faults | hybrid rescues    8 =  53.3 % [ 30.1,  75.2]
+     AG                     87T-missed   69 of   315 faults | hybrid rescues   37 =  53.6 % [ 42.0,  64.9]
+     BC                     87T-missed   63 of   321 faults | hybrid rescues   26 =  41.3 % [ 30.0,  53.6]
+     BCG                    87T-missed   24 of   225 faults | hybrid rescues   11 =  45.8 % [ 27.9,  64.9]
+     BG                     87T-missed   36 of   225 faults | hybrid rescues   20 =  55.6 % [ 39.6,  70.5]
+     CG                     87T-missed    9 of   225 faults | hybrid rescues    4 =  44.4 % [ 18.9,  73.3]
+  angleBin:
+     1.0                    87T-missed   81 of   822 faults | hybrid rescues   39 =  48.1 % [ 37.6,  58.9]
+     2.0                    87T-missed   87 of   750 faults | hybrid rescues   37 =  42.5 % [ 32.7,  53.0]
+     3.0                    87T-missed   87 of   750 faults | hybrid rescues   39 =  44.8 % [ 34.8,  55.3]
+     4.0                    87T-missed   72 of   720 faults | hybrid rescues   33 =  45.8 % [ 34.8,  57.3]
+     5.0                    87T-missed   78 of   711 faults | hybrid rescues   25 =  32.1 % [ 22.7,  43.0]
+  loadBin:
+     1.0                    87T-missed  108 of   876 faults | hybrid rescues   50 =  46.3 % [ 37.2,  55.7]
+     2.0                    87T-missed  114 of   894 faults | hybrid rescues   59 =  51.8 % [ 42.7,  60.7]
+     3.0                    87T-missed  108 of  1014 faults | hybrid rescues   40 =  37.0 % [ 28.5,  46.4]
+     4.0                    87T-missed   75 of   969 faults | hybrid rescues   24 =  32.0 % [ 22.5,  43.2]
+  ctBurden_t:
+     T1                     87T-missed  171 of  1251 faults | hybrid rescues   73 =  42.7 % [ 35.5,  50.2]
+     T2                     87T-missed  147 of  1251 faults | hybrid rescues   60 =  40.8 % [ 33.2,  48.9]
+     T3                     87T-missed   87 of  1251 faults | hybrid rescues   40 =  46.0 % [ 35.9,  56.4]
+  noisePct_t:
+     T1                     87T-missed  150 of  1251 faults | hybrid rescues   56 =  37.3 % [ 30.0,  45.3]
+     T2                     87T-missed  159 of  1251 faults | hybrid rescues   78 =  49.1 % [ 41.4,  56.8]
+     T3                     87T-missed   96 of  1251 faults | hybrid rescues   39 =  40.6 % [ 31.3,  50.6]
+
+A7 classifier ablation on the sensitivity-missed set (B2 tuned same-feature models in hybrid mode, common set); exact McNemar vs the deployed LSTM, Holm over 6
+  Wavelet-SVM    n =  399: deployed LSTM  42.1 %, Wavelet-SVM hybrid   3.5 % | deployed-only 155, Wavelet-SVM-only   1 | p = 3.44e-45, p_Holm6 = 2.06e-44
+  Wavelet-RF     n =  399: deployed LSTM  42.1 %, Wavelet-RF hybrid  51.6 % | deployed-only  37, Wavelet-RF-only  75 | p = 0.000421, p_Holm6 = 0.000842
+  Wavelet-ANN    n =  399: deployed LSTM  42.1 %, Wavelet-ANN hybrid  58.9 % | deployed-only  30, Wavelet-ANN-only  97 | p = 1.98e-09, p_Holm6 = 5.95e-09
+  1D-CNN         n =  399: deployed LSTM  42.1 %, 1D-CNN hybrid  65.7 % | deployed-only  16, 1D-CNN-only 110 | p = 1.96e-18, p_Holm6 = 9.79e-18
+  Wavelet-GRU    n =  399: deployed LSTM  42.1 %, Wavelet-GRU hybrid  64.4 % | deployed-only  21, Wavelet-GRU-only 110 | p = 9.43e-16, p_Holm6 = 3.77e-15
+  Proposed LSTM  n =  399: deployed LSTM  42.1 %, Proposed LSTM hybrid  43.1 % | deployed-only  77, Proposed LSTM-only  81 | p = 0.811, p_Holm6 = 0.811
+  H-AR5 count: 4 of 5 non-LSTM same-feature models reach >= deployed rate - 5 pt (37.1 %)
+
+Hypotheses (as pre-registered)
+  H-AR1: HiZ share of sensitivity rescues 40.5 % (>= 70 %: False); Id below pickup on all phases 100.0 % (>= 80 %: True) -> PARTLY REJECTED
+  H-AR2: Stress_FaultInInrush share of timing rescues 100.0 % (>= 70 %: True); first path gate 100.0 % (majority: True) -> CONFIRMED
+  H-AR3: median longest run, rescues 741 (>= 60: True), false alarms 241 (< 40: False) -> PARTLY REJECTED
+  H-AR4: HiZ bin 2 30.0 % vs bin 3 0.0 % (bin 2 > bin 3: True) -> CONFIRMED
+  H-AR5: 4 of 5 (>= 3 needed) -> CONFIRMED
+
+Files: dar_cases.csv (2973 rows = every off-diagonal / disagreement row with its parameters), dar_results.json, fig_dar_*.png
