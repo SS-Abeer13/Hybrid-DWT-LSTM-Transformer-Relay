@@ -1,0 +1,80 @@
+D-AR: AI-rescue mechanism audit (protocol and hypotheses written before running: IMPLEMENTATION_PLAN.md, 2026-11-11 22:58)
+Plant-A OOD (single final model, scored once, thresholds frozen: ai_thr=0.9950, solo_thr=0.9980, dwell=20).
+
+A0 reproduction: aggregate verification against report_ood.json: 146/149 fault correct, 144/150 healthy correct; gate: PASS
+Rows: 149 fault, 150 healthy. Hybrid 97.99 / 96.00; R1 (87T alone) 89.26 / 53.33
+
+A1 overlap matrix vs R1 = 87T alone (all detectable rows)
+  fault  | R1 early (pre-fault trip)  | hybrid right | n =    10 | hybrid first path: {'gate': 10}
+  fault  | R1 never trips             | hybrid right | n =     5 | hybrid first path: {'solo': 5}
+  fault  | R1 never trips             | hybrid wrong | n =     1 | hybrid first path: {None: 1}
+  fault  | R1 right                   | hybrid right | n =   131 | hybrid first path: {'gate': 108, 'highset': 22, 'solo': 1}
+  fault  | R1 right                   | hybrid wrong | n =     2 | hybrid first path: {None: 2}
+  health | R1 false trip              | hybrid false trip | n =     2 | hybrid first path: {'gate': 2}
+  health | R1 false trip              | hybrid quiet      | n =    68 | hybrid first path: {None: 68}
+  health | R1 quiet                   | hybrid false trip | n =     4 | hybrid first path: {'solo': 4}
+  health | R1 quiet                   | hybrid quiet      | n =    76 | hybrid first path: {None: 76}
+  timing rescues 10 (categories {'Fault in inrush': 10})
+  sensitivity rescues 5 (categories {'Internal LV solid': 5})
+  AI false alarms (healthy, R1 quiet, hybrid trips): 4; solo-first false trips overall: 4
+
+A1 overlap matrix vs R2 = validation-tuned harmonic 87T, extended grid (frozen setting)
+  fault   n = 149: R2 97.32 %, hybrid 97.99 %; R2-only correct 2, hybrid-only correct 3, exact McNemar p = 1
+           hybrid-only correct by category: {'Internal LV solid': 1, 'SOTF': 1, 'Fault in inrush': 1}
+           R2-only correct by category:     {'Internal LV solid': 2}
+  healthy n = 150: R2 97.33 %, hybrid 96.00 %; R2-only correct 6, hybrid-only correct 4, exact McNemar p = 0.754
+           hybrid-only correct by category: {'External CT-sat': 4}
+           R2-only correct by category:     {'External solid': 3, 'Over-excitation': 2, 'External CT-sat': 1}
+
+A2 87T operating point (relay87t.analyse on raw CT currents; margin = Id - max(pickup, slope(Ir)), max from one cycle after onset)
+  consistency: recomputed 87T vote differs from cached vote on 0 of 149 fault traces
+  sensitivity rescues                  n =    5: binding {'pickup': 5}; Id below pickup on all phases 5 (100.0 %); median Id_max 0.242 pu, median margin -0.058 pu
+  R1-never-trips, hybrid also wrong    n =    1: binding {'pickup': 1}; Id below pickup on all phases 1 (100.0 %); median Id_max 0.276 pu, median margin -0.024 pu
+  timing rescues                       n =   10: binding {'slope': 9, 'pickup': 1}; Id below pickup on all phases 0 (0.0 %); median Id_max 4.225 pu, median margin +3.481 pu
+
+A3 score audit of every solo-first trip (confirmed score c = min of last 20 outputs)
+  solo-path fault trips (rescues)  n =    6: longest run above tau_solo median 1007 samples [IQR 851-1116], peak logit margin median 7.54
+  solo-path false trips            n =    4: longest run above tau_solo median 78 samples [IQR 58-230], peak logit margin median 1.81
+  solo rescues: operate time after onset median 31.6 ms, p90 43.8 ms, max 44.4 ms
+  sensitivity rescues by first path: {'solo': 5}; timing rescues by first path: {'gate': 10}
+
+A6 solo rescues vs solo false alarms: can one quantity tell them apart? (AUC, direction-free = max(AUC, 1-AUC))
+  longest_run        rescue median  1007.000 | false-alarm median    78.500 | AUC 0.958 (rescue higher) | Mann-Whitney p = 0.019
+  peak_logit_margin  rescue median     7.539 | false-alarm median     1.812 | AUC 0.792 (rescue higher) | Mann-Whitney p = 0.17
+  h2_ratio_max       rescue median     0.238 | false-alarm median     0.514 | AUC 0.750 (rescue lower) | Mann-Whitney p = 0.26
+  d1_energy_max      rescue median     0.001 | false-alarm median     0.032 | AUC 1.000 (rescue lower) | Mann-Whitney p = 0.0095
+  rule 1: best AUC 1.000 -> a quantity separates them (>= 0.80): report as POST-HOC observation, not a trip rule
+  solo false alarms by category: {'External solid': 3, 'External CT-sat': 1}
+
+A5 hybrid success among faults the 87T never trips (sensitivity-missed set), by physical condition; Wilson 95 %
+  category:
+     Internal LV solid      87T-missed    6 of    72 faults | hybrid rescues    5 =  83.3 % [ 43.6,  97.0]
+  hizBin:
+     0.0                    87T-missed    6 of   149 faults | hybrid rescues    5 =  83.3 % [ 43.6,  97.0]
+  faultType:
+     AB                     87T-missed    2 of    74 faults | hybrid rescues    1 =  50.0 % [  9.5,  90.5]
+     ABC                    87T-missed    1 of    38 faults | hybrid rescues    1 = 100.0 % [ 20.7, 100.0]
+     AG                     87T-missed    3 of    27 faults | hybrid rescues    3 = 100.0 % [ 43.8, 100.0]
+  angleBin:
+     1.0                    87T-missed    1 of    20 faults | hybrid rescues    1 = 100.0 % [ 20.7, 100.0]
+     2.0                    87T-missed    1 of    29 faults | hybrid rescues    0 =   0.0 % [  0.0,  79.3]
+     3.0                    87T-missed    1 of    38 faults | hybrid rescues    1 = 100.0 % [ 20.7, 100.0]
+     4.0                    87T-missed    1 of    24 faults | hybrid rescues    1 = 100.0 % [ 20.7, 100.0]
+     5.0                    87T-missed    2 of    38 faults | hybrid rescues    2 = 100.0 % [ 34.2, 100.0]
+  loadBin:
+     0.0                    87T-missed    3 of    18 faults | hybrid rescues    3 = 100.0 % [ 43.8, 100.0]
+     2.0                    87T-missed    2 of    22 faults | hybrid rescues    2 = 100.0 % [ 34.2, 100.0]
+     4.0                    87T-missed    1 of    45 faults | hybrid rescues    0 =   0.0 % [  0.0,  79.3]
+  ctBurden_t:
+     T1                     87T-missed    2 of    50 faults | hybrid rescues    2 = 100.0 % [ 34.2, 100.0]
+     T2                     87T-missed    4 of    49 faults | hybrid rescues    3 =  75.0 % [ 30.1,  95.4]
+  noisePct_t:
+     T1                     87T-missed    3 of    50 faults | hybrid rescues    3 = 100.0 % [ 43.8, 100.0]
+     T2                     87T-missed    2 of    49 faults | hybrid rescues    2 = 100.0 % [ 34.2, 100.0]
+     T3                     87T-missed    1 of    50 faults | hybrid rescues    0 =   0.0 % [  0.0,  79.3]
+
+Hypotheses (as pre-registered)
+  H-AR6: Id below pickup on all phases 100.0 % (>= 90 %: True) -> CONFIRMED
+  H-AR8: non-D1 AUCs < 0.80 (False), D1 AUC >= 0.80 (True) -> PARTLY REJECTED
+
+Files: dar_cases.csv (92 rows = every off-diagonal / disagreement row with its parameters), dar_results.json, fig_dar_*.png

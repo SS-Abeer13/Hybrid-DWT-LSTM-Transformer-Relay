@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+DUMP_ROWS = "--dump-rows" in sys.argv
 sys.argv = [sys.argv[0], "extended"]            # the n6c module reads its grid from argv
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lstm_models"))
@@ -57,7 +58,9 @@ def score(items, setting):
         ts = N6.decide(it["pc"], setting)
         tripped = ts >= 0
         early = bool(it["should_trip"] and tripped and ts < it["onset"])
-        rows.append({"idx": k, "should_trip": int(it["should_trip"]), "undetectable": it["undetectable"], "correct": bool((it["should_trip"] and tripped and not early) or (not it["should_trip"] and not tripped)), "src": it["src"], "scenario": it["scenario"]})
+        rows.append({"idx": k, "should_trip": int(it["should_trip"]), "undetectable": it["undetectable"],
+                     "correct": bool((it["should_trip"] and tripped and not early) or (not it["should_trip"] and not tripped)),
+                     "src": it["src"], "scenario": it["scenario"], "tripped": tripped, "trip_sample": int(ts), "early": early})
     return rows
 
 
@@ -114,10 +117,13 @@ def main() -> None:
          "scored once on OOD and plant B; nothing retuned there", ""]
     res = {"setting": setting, "validation": vs[g]}
     skip = failed_hr()
+    dumped = {}
     for label, files, plant, cache in (("plantA_OOD", ["StressDataset_v5OOD_20261028_205712.mat"], "A", C.CACHE_A_OOD),
                                 ("plantB_main", ["StressDataset_PlantBv5_20261028_212041.mat", "StressDataset_PlantBv5Only_20261029_111005.mat", "StressDataset_PlantBv5Only_20261029_111251.mat"], "B", C.CACHE_B_MAIN)):
         items = load_set(files, plant, cache)
         r_t, r_x = score(items, g), score(items, N6.TEXTBOOK)
+        if DUMP_ROWS:
+            dumped[label] = r_t
         for name, rows in (("tuned, extended grid (frozen)", r_t), ("textbook 0.30 / 0.15 / 0.35 (consistency check)", r_x)):
             d, s, nf, nh = ds(rows)
             lo1, hi1 = wilson(round(d * nf / 100), nf); lo2, hi2 = wilson(round(s * nh / 100), nh)
@@ -125,6 +131,8 @@ def main() -> None:
             d2, s2, nf2, nh2 = ds(sub)
             L.append(f"{label:12s} {name:50s} dependability {d:.2f} % [{lo1:.1f}, {hi1:.1f}] (n={nf}), security {s:.2f} % [{lo2:.1f}, {hi2:.1f}] (n={nh}) | on the traces that exist at 20 kHz: {d2:.2f} / {s2:.2f} (n={nf2}+{nh2})")
             res[f"{label}|{name}"] = {"dep": d, "sec": s, "n_fault": nf, "n_healthy": nh, "dep_20k": d2, "sec_20k": s2, "false_trips": int(sum(1 for r in rows if not r["should_trip"] and not r["undetectable"] and not r["correct"]))}
+    if DUMP_ROWS:
+        (OUT / "dx2_tuned_harmonic_ood_plantb_rows.json").write_text(json.dumps(dumped, indent=1, default=float))
     sec_b = res["plantB_main|tuned, extended grid (frozen)"]["sec"]
     L += ["", f"H-X2 check: plant-B security {sec_b:.2f} % -> " + ("meets" if sec_b >= 98 else "does NOT meet") + " the pre-set 98 % line (rule applied in the log)"]
     (OUT / "dx2_tuned_harmonic_ood_plantb.txt").write_text("\n".join(L)); (OUT / "dx2_tuned_harmonic_ood_plantb.json").write_text(json.dumps(res, indent=1, default=float))

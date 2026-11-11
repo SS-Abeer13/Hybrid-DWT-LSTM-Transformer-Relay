@@ -836,3 +836,48 @@
     - Full hypotheses outcomes (H-AR1..H-AR5);
   - Re-ran `analyse`: `dar_report.txt` remains 100% identical.
 
+### 2026-11-12 00:35 - Step 1 pre-registration: D-AR on OOD and Plant B zero-shot (Plan V5-DAR)
+- **Protocol:** Evaluate D-AR mechanism audit on the plant-A OOD set and plant-B zero-shot set using single final model `runs/20261029_v5_final/transformer_protection_lstm_best.pth`, deployed thresholds from `runs/20261029_v5_final/decision_*.txt` (ai_threshold=0.9950, solo_threshold=0.9980, dwell=20). No retraining, no threshold tuning. Labelled "post-hoc mechanism analysis, final model scored once".
+- **References:**
+  - R1: 87T alone (recomputed with the same mirror; plant "A" for OOD, plant "B" for Plant B).
+  - R2: validation-tuned harmonic 87T, extended grid, setting frozen from plant-A final model validation split as in D-X2 (`pickup 0.15 pu, k2 0.15, k5 0.20`), verified against `dx2_tuned_harmonic_ood_plantb.json`.
+- **Reproduction gate (A0):** Recomputed decisions must equal saved per-trace decisions on >= 99.9% of rows (or match saved aggregate dependability / security / false-trip count exactly if per-trace rows were not saved). Fail = STOP.
+- **Analyses:** A1, A2, A3, A5, A6 (A4 sweep and A7 classifier ablation skipped as planned).
+- **Hypotheses (pre-registered before running):**
+  - **H-AR6:** On both sets, >= 90 % of the sensitivity rescues (87T never trips, hybrid correct via AI-alone) have Id below the pickup on every phase. The mechanism transfers even if the accuracy does not.
+  - **H-AR7:** On plant B, the AI-alone false trips are external faults with CT saturation or solid external faults (>= 80 % of them), as on plant-A CV. Their median longest run above tau_solo is >= 100 samples (sustained, not spikes).
+  - **H-AR8:** On both sets, no single quantity separates AI-alone rescues from AI-alone false alarms with AUC >= 0.80 *except* D1 energy (the size-of-event confound seen on the CV).
+- **Decision rules:**
+  1. If H-AR6 holds on plant B, the paper's transfer limitation is worded as "the AI-alone path keeps its low-current sensitivity on plant B but loses its security against external faults with CT saturation". Otherwise the wording reports the measured mechanism split without that sentence.
+  2. Whatever A6 shows, no new trip rule or veto is proposed in this paper. A D1-energy-based veto, if it looks good, goes to "future work" with the confound stated.
+  3. All results are labelled "post-hoc mechanism analysis, final model scored once".
+
+
+### 2026-11-12 00:52 - Step 1 complete: D-AR on OOD and Plant B zero-shot (Plan V5-DAR)
+- **Runs completed:** `python tools/dar_ai_rescue_audit.py probs --set ood` / `analyse --set ood` -> `runs/20261112_dar_ood/`; `python tools/dar_ai_rescue_audit.py probs --set plantb` / `analyse --set plantb` -> `runs/20261112_dar_plantb/`. Both generated reports, results JSON, cases CSV, and figures.
+- **A0 reproduction gate:**
+  - OOD: aggregate match against `runs/20261029_v5_final/report_ood.json` (146/149 faults correct = 97.987%, 3 missed; 144/150 healthy correct = 96.000%, 6 false trips) -> **PASS** (100.0% exact match).
+  - Plant B: aggregate match against `runs/20261029_v5_plant_b_zeroshot/zero_shot_summary.json` (457/493 faults correct = 92.698%, 36 missed; 675/764 healthy correct = 88.351%, 89 false trips; 32 undetectable excluded) -> **PASS** (100.0% exact match).
+- **R1 (87T alone) and R2 (tuned harmonic 87T extended grid, frozen setting pickup 0.15 pu, k2 0.15, k5 0.20):**
+  - OOD: Hybrid 97.99 / 96.00 vs R1 89.26 / 53.33 vs R2 97.32 / 97.33 (R2 aggregate matches `dx2_tuned_harmonic_ood_plantb.json` 97.33 / 97.33 on all 300 traces). Hybrid vs R2: faults discordant 2 (R2 only) vs 3 (Hybrid only), exact McNemar p = 1.0; healthy discordant 6 (R2 only) vs 4 (Hybrid only), p = 0.754.
+  - Plant B zero-shot: Hybrid 92.70 / 88.35 vs R1 89.45 / 62.04 vs R2 96.75 / 99.08 (R2 aggregate matches `dx2_tuned_harmonic_ood_plantb.json` 96.75 / 99.08 on all 1,257 detectable traces). Hybrid vs R2: faults discordant 25 (R2 only) vs 5 (Hybrid only), p = 0.000325; healthy discordant 84 (R2 only) vs 2 (Hybrid only), p = 9.67e-23.
+- **A1 overlap matrices & rescue paths:**
+  - OOD (149 fault, 150 healthy): timing rescues = 10 (all Fault in inrush; all 10 via gate path); sensitivity rescues = 5 (all Internal LV solid; all 5 via solo path); R1-never-trips & hybrid miss = 1; AI false alarms (R1 quiet, hybrid false trip) = 4 (all 4 via solo path).
+  - Plant B (493 fault, 764 healthy): timing rescues = 23 (all Stress_FaultInInrush; all 23 via gate path); sensitivity rescues = 11 (all Internal_HiZ; all 11 via solo path); R1-never-trips & hybrid miss = 18; AI false alarms (R1 quiet, hybrid false trip) = 75 (all 75 via solo path); solo-first false trips overall = 87 (matching `trip_path_check.json`'s 87 solo false trips exactly).
+- **A2 87T operating point:**
+  - OOD: sensitivity rescues (n=5): binding constraint = pickup in 5 of 5 (100.0%); Id below pickup on all phases in 5 of 5 (100.0%); median Id_max = 0.242 pu, median margin = -0.058 pu. Joint misses (n=1): Id below pickup on all phases (100.0%), binding = pickup, median Id_max = 0.276 pu. Timing rescues (n=10): binding = slope in 9, pickup in 1; Id below pickup in 0 of 10 (0.0%), median Id_max = 4.225 pu.
+  - Plant B: sensitivity rescues (n=11): binding constraint = pickup in 11 of 11 (100.0%); Id below pickup on all phases in 11 of 11 (100.0%); median Id_max = 0.170 pu, median margin = -0.130 pu. Joint misses (n=18): binding = pickup in 18 of 18 (100.0%); Id below pickup on all phases in 18 of 18 (100.0%); median Id_max = 0.131 pu, median margin = -0.169 pu. Timing rescues (n=23): binding = slope in 23 of 23 (100.0%); Id below pickup in 0 of 23 (0.0%), median Id_max = 9.338 pu.
+- **A3 score audit of solo trips:**
+  - OOD: solo rescues (n=6: 5 sensitivity rescues + 1 R1-right rescue) median longest run = 1007 samples [IQR 851-1116], peak logit margin median = 7.54; operate time median = 31.6 ms (p90 43.8 ms, max 44.4 ms). Solo false alarms (n=4): median longest run = 78 samples [IQR 58-230], peak logit margin median = 1.81.
+  - Plant B: solo rescues (n=11) median longest run = 697 samples [IQR 558-988], peak logit margin median = 4.85; operate time median = 34.4 ms (p90 40.6 ms, max 86.9 ms). Solo false alarms (n=87): median longest run = 46 samples [IQR 30-96], peak logit margin median = 4.06.
+- **A6 rescue vs false alarm discrimination:**
+  - OOD: longest_run AUC = 0.958 (median 1007.0 vs 78.5, p = 0.019); peak_logit_margin AUC = 0.792 (7.539 vs 1.812, p = 0.17); h2_ratio_max AUC = 0.750 (0.238 vs 0.514, p = 0.26); d1_energy_max AUC = 1.000 (0.001 vs 0.032, p = 0.0095).
+  - Plant B: longest_run AUC = 0.961 (median 697.0 vs 46.0, p = 7.1e-7); peak_logit_margin AUC = 0.602 (4.847 vs 4.063, p = 0.27); h2_ratio_max AUC = 0.774 (0.016 vs 0.303, p = 0.0032); d1_energy_max AUC = 0.900 (0.001 vs 0.012, p = 1.7e-5).
+- **Hypotheses outcomes:**
+  - **H-AR6:** On both sets, >= 90 % of sensitivity rescues have Id below pickup on every phase: OOD = 100.0% (5 of 5), Plant B = 100.0% (11 of 11) -> **CONFIRMED on both sets**. The low-current rescue mechanism transfers cleanly across plants.
+  - **H-AR7:** On plant B, external CT-sat / solid share = 60 of 87 = 69.0% (< 80%: False; the remaining 27 are external faults during inrush); median longest run = 46 samples (< 100: False) -> **REJECTED**. The plant-B solo false alarms are shorter in duration than on plant-A CV and include external-in-inrush transients.
+  - **H-AR8:** Non-D1 AUCs < 0.80 and D1 energy AUC >= 0.80: on both sets, D1 energy AUC >= 0.80 holds (OOD = 1.000, Plant B = 0.900), but `longest_run` also separates rescues from false alarms with AUC >= 0.80 (OOD = 0.958, Plant B = 0.961; rescues are much more sustained than false alarms on both sets) -> **PARTLY REJECTED on both sets**.
+- **Decision Rule 1 applied:** Because H-AR6 holds on Plant B (100.0% below pickup), the paper's transfer limitation is confirmed as: *"the AI-alone path keeps its low-current sensitivity on plant B but loses its security against external faults with CT saturation"*.
+
+
+

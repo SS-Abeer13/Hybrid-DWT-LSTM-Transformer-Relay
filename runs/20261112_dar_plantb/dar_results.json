@@ -1,0 +1,427 @@
+{
+ "A0": {
+  "check": "aggregate_exact",
+  "ref_file": "zero_shot_summary.json",
+  "n_fault": 493,
+  "n_healthy": 764,
+  "f_correct": 457,
+  "h_correct": 675,
+  "passed": true
+ },
+ "tertile_edges": {
+  "ctBurden": [
+   1.0759421321146418,
+   1.1533055429916412
+  ],
+  "noisePct": [
+   0.14509740469619029,
+   0.42755951489564425
+  ]
+ },
+ "A1_R1": {
+  "fault|R1 right|hybrid right": 423,
+  "fault|R1 early (pre-fault trip)|hybrid right": 23,
+  "fault|R1 never trips|hybrid wrong": 18,
+  "fault|R1 right|hybrid wrong": 18,
+  "fault|R1 never trips|hybrid right": 11,
+  "healthy|R1 quiet|hybrid quiet": 399,
+  "healthy|R1 false trip|hybrid quiet": 276,
+  "healthy|R1 false trip|hybrid false trip": 14,
+  "healthy|R1 quiet|hybrid false trip": 75
+ },
+ "A1_R2": {
+  "fault": {
+   "n": 493,
+   "R2_pct": 96.75456389452333,
+   "hybrid_pct": 92.69776876267748,
+   "R2_only": 25,
+   "hybrid_only": 5,
+   "p": 0.0003249142318964005
+  },
+  "healthy": {
+   "n": 764,
+   "R2_pct": 99.08376963350786,
+   "hybrid_pct": 88.35078534031413,
+   "R2_only": 84,
+   "hybrid_only": 2,
+   "p": 9.672843288041967e-23
+  }
+ },
+ "A2": {
+  "vote_mismatch": 0,
+  "n": 493,
+  "groups": {
+   "sensitivity_rescues": {
+    "n": 11,
+    "binding": {
+     "pickup": 11
+    },
+    "below_pickup_count": 11,
+    "below_pickup_pct": 100.0,
+    "median_id_max_pu": 0.1698514144992716,
+    "median_margin_pu": -0.1301485855007284
+   },
+   "joint_misses": {
+    "n": 18,
+    "binding": {
+     "pickup": 18
+    },
+    "below_pickup_count": 18,
+    "below_pickup_pct": 100.0,
+    "median_id_max_pu": 0.13064984130542928,
+    "median_margin_pu": -0.1693501586945707
+   },
+   "timing_rescues": {
+    "n": 23,
+    "binding": {
+     "slope": 23
+    },
+    "below_pickup_count": 0,
+    "below_pickup_pct": 0.0,
+    "median_id_max_pu": 9.338400848118168,
+    "median_margin_pu": 7.567785349181181
+   }
+  },
+  "solid_family_audit": {
+   "r1_never_solid_count": 0,
+   "r1_never_solid_rescued_count": 0,
+   "rf_min": null,
+   "rf_max": null,
+   "rf_median": null,
+   "unique_solid_traces": 0,
+   "unique_solid_rf_ge_1p5_count": 0,
+   "unique_solid_rf_ge_1p5_low_pu_count": 0
+  }
+ },
+ "A3": {
+  "solo_rescues": {
+   "n": 11,
+   "longest_run_median": 697.0,
+   "longest_run_iqr": [
+    558.5,
+    988.5
+   ],
+   "peak_logit_margin_median": 4.846961398790826,
+   "peak_logit_margin_iqr": [
+    3.9570928081053287,
+    6.47539019709331
+   ]
+  },
+  "solo_false_alarms": {
+   "n": 87,
+   "longest_run_median": 46.0,
+   "longest_run_iqr": [
+    29.5,
+    95.5
+   ],
+   "peak_logit_margin_median": 4.063317916936645,
+   "peak_logit_margin_iqr": [
+    1.3163037135095301,
+    6.775735263458824
+   ]
+  },
+  "operate_time_ms": {
+   "median": 34.375,
+   "p90": 40.625,
+   "max": 86.875
+  },
+  "first_paths": {
+   "sensitivity_rescues": {
+    "solo": 11
+   },
+   "timing_rescues": {
+    "gate": 23
+   }
+  }
+ },
+ "A6": {
+  "longest_run": {
+   "auc": 0.9608150470219435,
+   "rescue_higher": true,
+   "p": 7.099376556558691e-07
+  },
+  "peak_logit_margin": {
+   "auc": 0.6018808777429466,
+   "rescue_higher": true,
+   "p": 0.27490604426869325
+  },
+  "h2_ratio_max": {
+   "auc": 0.7742946708463949,
+   "rescue_higher": false,
+   "p": 0.003191605804926886
+  },
+  "d1_energy_max": {
+   "auc": 0.8996865203761756,
+   "rescue_higher": false,
+   "p": 1.7147108790561073e-05
+  }
+ },
+ "A5": {
+  "category": {
+   "Internal_HiZ": {
+    "missed_by_87T": 29,
+    "faults": 63,
+    "rescued": 11,
+    "pct": 37.93103448275862,
+    "ci95": [
+     22.687795730867343,
+     55.99777379071503
+    ]
+   }
+  },
+  "hizBin": {
+   "1.0": {
+    "missed_by_87T": 1,
+    "faults": 35,
+    "rescued": 0,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     79.34567085261071
+    ]
+   },
+   "2.0": {
+    "missed_by_87T": 28,
+    "faults": 28,
+    "rescued": 11,
+    "pct": 39.285714285714285,
+    "ci95": [
+     23.565451827580034,
+     57.591273965093706
+    ]
+   }
+  },
+  "faultType": {
+   "AB": {
+    "missed_by_87T": 4,
+    "faults": 88,
+    "rescued": 0,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     48.990002040399915
+    ]
+   },
+   "ABC": {
+    "missed_by_87T": 6,
+    "faults": 58,
+    "rescued": 6,
+    "pct": 100.0,
+    "ci95": [
+     60.96569663469354,
+     99.99999999999999
+    ]
+   },
+   "AC": {
+    "missed_by_87T": 6,
+    "faults": 42,
+    "rescued": 0,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     39.03430336530645
+    ]
+   },
+   "AG": {
+    "missed_by_87T": 6,
+    "faults": 42,
+    "rescued": 5,
+    "pct": 83.33333333333333,
+    "ci95": [
+     43.649056343635394,
+     96.99474141282697
+    ]
+   },
+   "BC": {
+    "missed_by_87T": 7,
+    "faults": 42,
+    "rescued": 0,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     35.433884297520656
+    ]
+   }
+  },
+  "angleBin": {
+   "1.0": {
+    "missed_by_87T": 6,
+    "faults": 116,
+    "rescued": 5,
+    "pct": 83.33333333333333,
+    "ci95": [
+     43.649056343635394,
+     96.99474141282697
+    ]
+   },
+   "2.0": {
+    "missed_by_87T": 5,
+    "faults": 112,
+    "rescued": 3,
+    "pct": 60.0,
+    "ci95": [
+     23.07199322088371,
+     88.23817688407468
+    ]
+   },
+   "3.0": {
+    "missed_by_87T": 6,
+    "faults": 100,
+    "rescued": 1,
+    "pct": 16.666666666666668,
+    "ci95": [
+     3.005258587173032,
+     56.350943656364606
+    ]
+   },
+   "4.0": {
+    "missed_by_87T": 6,
+    "faults": 91,
+    "rescued": 1,
+    "pct": 16.666666666666668,
+    "ci95": [
+     3.005258587173032,
+     56.350943656364606
+    ]
+   },
+   "5.0": {
+    "missed_by_87T": 6,
+    "faults": 74,
+    "rescued": 1,
+    "pct": 16.666666666666668,
+    "ci95": [
+     3.005258587173032,
+     56.350943656364606
+    ]
+   }
+  },
+  "loadBin": {
+   "1.0": {
+    "missed_by_87T": 7,
+    "faults": 119,
+    "rescued": 2,
+    "pct": 28.571428571428573,
+    "ci95": [
+     8.221716570901549,
+     64.10709098517873
+    ]
+   },
+   "2.0": {
+    "missed_by_87T": 10,
+    "faults": 125,
+    "rescued": 5,
+    "pct": 50.0,
+    "ci95": [
+     23.65895936154873,
+     76.34104063845126
+    ]
+   },
+   "3.0": {
+    "missed_by_87T": 7,
+    "faults": 130,
+    "rescued": 2,
+    "pct": 28.571428571428573,
+    "ci95": [
+     8.221716570901549,
+     64.10709098517873
+    ]
+   },
+   "4.0": {
+    "missed_by_87T": 5,
+    "faults": 119,
+    "rescued": 2,
+    "pct": 40.0,
+    "ci95": [
+     11.76182311592533,
+     76.9280067791163
+    ]
+   }
+  },
+  "ctBurden_t": {
+   "T1": {
+    "missed_by_87T": 8,
+    "faults": 165,
+    "rescued": 5,
+    "pct": 62.5,
+    "ci95": [
+     30.573785458380186,
+     86.3158240538479
+    ]
+   },
+   "T2": {
+    "missed_by_87T": 10,
+    "faults": 164,
+    "rescued": 3,
+    "pct": 30.0,
+    "ci95": [
+     10.778928748621183,
+     60.322678002043475
+    ]
+   },
+   "T3": {
+    "missed_by_87T": 11,
+    "faults": 164,
+    "rescued": 3,
+    "pct": 27.272727272727273,
+    "ci95": [
+     9.745880573921466,
+     56.56502930102463
+    ]
+   }
+  },
+  "noisePct_t": {
+   "T1": {
+    "missed_by_87T": 13,
+    "faults": 165,
+    "rescued": 7,
+    "pct": 53.84615384615385,
+    "ci95": [
+     29.14343243183205,
+     76.79424569851186
+    ]
+   },
+   "T2": {
+    "missed_by_87T": 8,
+    "faults": 164,
+    "rescued": 1,
+    "pct": 12.5,
+    "ci95": [
+     2.241690886329617,
+     47.08948057698615
+    ]
+   },
+   "T3": {
+    "missed_by_87T": 8,
+    "faults": 164,
+    "rescued": 3,
+    "pct": 37.5,
+    "ci95": [
+     13.684175946152106,
+     69.42621454161981
+    ]
+   }
+  }
+ },
+ "hypotheses": {
+  "H-AR6": {
+   "verdict": "CONFIRMED",
+   "below_pickup_pct": 100.0,
+   "n_rescues": 11
+  },
+  "H-AR7": {
+   "verdict": "REJECTED",
+   "external_share_pct": 68.96551724137932,
+   "median_longest_run": 46.0
+  },
+  "H-AR8": {
+   "verdict": "PARTLY REJECTED",
+   "non_d1_all_below_0p80": false,
+   "d1_energy_auc": 0.8996865203761756
+  }
+ },
+ "decision_rules": {
+  "rule_1_wording": "the AI-alone path keeps its low-current sensitivity on plant B but loses its security against external faults with CT saturation",
+  "rule_2": "no new trip rule or veto proposed; D1-energy confound noted for future work",
+  "rule_3_label": "post-hoc mechanism analysis, final model scored once"
+ }
+}
