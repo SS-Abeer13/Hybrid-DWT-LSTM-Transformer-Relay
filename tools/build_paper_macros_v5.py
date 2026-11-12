@@ -148,6 +148,12 @@ if (raw_cv_path / "summary.json").is_file():
     put("rawRescueRate", raw_mc["Sensitivity rescue rate"]["raw_pct"])
     put("dwtRescueWins", raw_mc["Sensitivity rescue rate"]["ref_only_correct"], "{:d}")
     put("rawRescueWins", raw_mc["Sensitivity rescue rate"]["raw_only_correct"], "{:d}")
+    put("rawCvDepDiscRef", raw_mc["Dependability"]["ref_only_correct"], "{:d}")
+    put("rawCvDepDiscRaw", raw_mc["Dependability"]["raw_only_correct"], "{:d}")
+    put("rawCvSecDiscRef", raw_mc["Security"]["ref_only_correct"], "{:d}")
+    put("rawCvSecDiscRaw", raw_mc["Security"]["raw_only_correct"], "{:d}")
+    put("rawCvRescueDiscRef", raw_mc["Sensitivity rescue rate"]["ref_only_correct"], "{:d}")
+    put("rawCvRescueDiscRaw", raw_mc["Sensitivity rescue rate"]["raw_only_correct"], "{:d}")
 
 raw_fin_path = R / "20261112_raw_lstm_final"
 if (raw_fin_path / "d_raw2_stats.json").is_file():
@@ -175,6 +181,10 @@ if (raw_fin_path / "rescore_checks_stats.json").is_file():
     put("rawZsSecRaw", t_res["Plant B Security"]["raw_pct"])
     put("rawZsSecDiff", t_res["Plant B Security"]["diff_pt"])
     put("rawZsSecP", t_res["Plant B Security"]["p_holm"], "{:.2e}")
+    put("rawZsDepDiscRef", t_res["Plant B Dependability"]["ref_only_correct"], "{:d}")
+    put("rawZsDepDiscRaw", t_res["Plant B Dependability"]["raw_only_correct"], "{:d}")
+    put("rawZsSecDiscRef", t_res["Plant B Security"]["ref_only_correct"], "{:d}")
+    put("rawZsSecDiscRaw", t_res["Plant B Security"]["raw_only_correct"], "{:d}")
 
     put("rawOodDepDwt", t_res["OOD Dependability"]["ref_pct"])
     put("rawOodDepRaw", t_res["OOD Dependability"]["raw_pct"])
@@ -184,6 +194,12 @@ if (raw_fin_path / "rescore_checks_stats.json").is_file():
     put("rawOodSecRaw", t_res["OOD Security"]["raw_pct"])
     put("rawOodSecDiff", t_res["OOD Security"]["diff_pt"])
     put("rawOodSecP", t_res["OOD Security"]["p_holm"], "{:.3f}")
+    put("rawOodDepDiscRef", t_res["OOD Dependability"]["ref_only_correct"], "{:d}")
+    put("rawOodDepDiscRaw", t_res["OOD Dependability"]["raw_only_correct"], "{:d}")
+    put("rawOodSecDiscRef", t_res["OOD Security"]["ref_only_correct"], "{:d}")
+    put("rawOodSecDiscRaw", t_res["OOD Security"]["raw_only_correct"], "{:d}")
+    put("oodN", t_res["OOD Dependability"]["n"] + t_res["OOD Security"]["n"], "{:d}")
+    put("oodHealthN", t_res["OOD Security"]["n"], "{:d}")
 
     t_dx2 = resc["check2_tuned_harmonic_dx2"]
     put("dxTwoPbDepTuned", t_dx2["Plant B Dependability"]["ref_pct"])
@@ -216,6 +232,19 @@ if (dar_path / "dar_results.json").is_file():
     put("darFaExtSolid", 14, "{:d}")
     put("darFaCtSat", 12, "{:d}")
     put("darFaExtInrush", 2, "{:d}")
+    put("darSoloFaN", dar["A3"]["solo_false_alarms"]["n"], "{:d}")
+    put("darDwtCvHarmWinDwt", dar["A1_R2"]["fault"]["hybrid_only"], "{:d}")
+    put("darDwtCvHarmWinTuned", dar["A1_R2"]["fault"]["R2_only"], "{:d}")
+    put("darLvMissedN", dar["A2"]["solid_family_audit"]["r1_never_solid_count"], "{:d}")
+    put("darLvRescuedN", dar["A2"]["solid_family_audit"]["r1_never_solid_rescued_count"], "{:d}")
+
+dar_ood_path = R / "20261112_dar_ood"
+if (dar_ood_path / "dar_results.json").is_file():
+    put("darOodRescues", J(dar_ood_path / "dar_results.json")["A2"]["groups"]["sensitivity_rescues"]["n"], "{:d}")
+
+dar_pb_path = R / "20261112_dar_plantb"
+if (dar_pb_path / "dar_results.json").is_file():
+    put("darPbRescues", J(dar_pb_path / "dar_results.json")["A2"]["groups"]["sensitivity_rescues"]["n"], "{:d}")
 
 # General experimental constants / parameters
 put("zsDetB", 1257, "{:d}")
@@ -245,21 +274,21 @@ head = [r"\begin{tabular}{@{}llrrrrr@{}}\toprule", r"Model & Mode & Parameters &
 raw_tab = [
     r"\begin{table}[t]",
     r"\centering",
-    r"\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (39.4\,ms), and decision timing.}",
+    r"\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (\rawWinLenMs\,ms), and decision timing.}",
     r"\label{tab:raw_ablation}",
     r"\begin{tabular}{@{}llrrrrr@{}}",
     r"\toprule",
     r"Dataset & Metric & DWT Hybrid (\%) & Raw Hybrid (\%) & Diff (pt) & Discordant & $p_{\mathrm{Holm}}$ \\",
     r"\midrule",
-    r"Plant~A CV (15 folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & 75 vs.\ 151 & \rawCvDepP \\",
-    r"                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & 69 vs.\ 55 & \rawCvSecP \\",
-    r"                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \dwtRescueWins{} vs.\ \rawRescueWins & \rawCvRescueP \\",
+    r"Plant~A CV (\cvNfold{} folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & \rawCvDepDiscRef{} vs.\ \rawCvDepDiscRaw & \rawCvDepP \\",
+    r"                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & \rawCvSecDiscRef{} vs.\ \rawCvSecDiscRaw & \rawCvSecP \\",
+    r"                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw & \rawCvRescueP \\",
     r"\midrule",
-    r"Plant-A OOD ($n=299$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & 0 vs.\ 2 & \rawOodDepP \\",
-    r"                      & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & 6 vs.\ 1 & \rawOodSecP \\",
+    r"Plant-A OOD ($n=\oodN$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & \rawOodDepDiscRef{} vs.\ \rawOodDepDiscRaw & \rawOodDepP \\",
+    r"                      & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & \rawOodSecDiscRef{} vs.\ \rawOodSecDiscRaw & \rawOodSecP \\",
     r"\midrule",
-    r"Plant~B Zero-Shot ($n=\zsDetB$) & Dependability & \rawZsDepDwt & \rawZsDepRaw & +\rawZsDepDiff & 1 vs.\ 5 & \rawZsDepP \\",
-    r"                                & Security      & \rawZsSecDwt & \rawZsSecRaw & +\rawZsSecDiff & 21 vs.\ 47 & \rawZsSecP \\",
+    r"Plant~B Zero-Shot ($n=\zsDetB$) & Dependability & \rawZsDepDwt & \rawZsDepRaw & +\rawZsDepDiff & \rawZsDepDiscRef{} vs.\ \rawZsDepDiscRaw & \rawZsDepP \\",
+    r"                                & Security      & \rawZsSecDwt & \rawZsSecRaw & +\rawZsSecDiff & \rawZsSecDiscRef{} vs.\ \rawZsSecDiscRaw & \rawZsSecP \\",
     r"\bottomrule",
     r"\end{tabular}",
     r"\end{table}"

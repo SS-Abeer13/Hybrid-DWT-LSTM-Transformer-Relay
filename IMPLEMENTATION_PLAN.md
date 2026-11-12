@@ -1078,6 +1078,36 @@
   - Generated `paper_epsr/generated/table_raw_ablation.tex`.
   - Rebuilt draft `paper_epsr/framing_draft.tex` using only macros.
 
+### 2026-11-12 12:50 - Step 3: Paper Integration into `paper_epsr/main.tex` & Final Approval Fixes
+
+- **Review Round 2 Fixes Applied:**
+  1. **Table `table_raw_ablation`:**
+     - Rescue row "Discordant" column updated to discordant pairs: 71 vs 126 (`\rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw`) from `raw_lstm_mcnemar_stats.json` (replacing total rescues 173 vs 228).
+     - All discordant counts across CV, OOD, and Plant B, as well as sample sizes ($n=405$, $n=299$, $n=150$, $n=28$, and 15 folds), rendered strictly via macros.
+  2. **DWT Hybrid Naming in Mechanism Paragraph:**
+     - Mechanism paragraph explicitly names the deployed DWT hybrid when comparing against the validation-tuned harmonic 87T on Plant-A CV: correct counts are statistically indistinguishable (110 vs 104 via `\darDwtCvHarmWinDwt` and `\darDwtCvHarmWinTuned`, exact McNemar $p=0.733$), preventing any contradiction with the raw-vs-tuned comparison.
+  3. **Missed Nominally Solid LV Faults & Rescue Breakdown:**
+     - Clarified that missed faults include nominally solid LV faults with $R_f$ between \darRfMinOhm\,$\Omega$ and \darRfMaxOhm\,$\Omega$ (plant base impedance \plantZBaseOhm\,$\Omega$) whose differential current $I_d$ stays strictly below pickup; the AI-alone path rescues \darLvRescuedN{} of these \darLvMissedN{} faults ($103/177$).
+  4. **Plant B and OOD Descriptive Labels:**
+     - Updated Plant B text to state that the validation-tuned harmonic 87T outperforms "both learned variants" (not "every").
+     - Labeled the raw-vs-tuned Plant B and OOD comparisons as "post-hoc, descriptive, not Holm-corrected".
+  5. **Sub-Pickup Rescues on OOD and Plant B:**
+     - Added rescue counts via macros: \darOodRescues{} on OOD and \darPbRescues{} on Plant B ($5$ and $11$ rescues, respectively).
+  6. **EPSR Abstract Word Count Compliance:**
+     - Verified Elsevier EPSR Guide for Authors abstract limit ($\le 250$ words).
+     - Condensed abstract to 229 words while preserving every required claim, metric macro, and the full Plant B transfer limitation sentence.
+
+- **Merge into `paper_epsr/main.tex`:**
+  - **Title:** Option 2 (*"Dual-path LSTM supervision of a transformer differential relay: a leak-free evaluation on two simulated plants"*).
+  - **Abstract:** Condensed 229-word version under Option B framing.
+  - **Introduction:** Added contribution item 5 detailing the input-representation ablation.
+  - **Section 6 (Results):** Added subsections `\subsection{Ablation of input representation: is the wavelet front-end required?}` (including `\input{generated/table_raw_ablation.tex}`) and `\subsection{Mechanism of AI rescues and physical operating boundaries}` (including `fig_dar_operating_point.png` and `fig_dar_tradeoff.png`).
+  - **Highlights:** Checked [paper_epsr/highlights.txt](file:///F:/Transformer%20Thesis/paper_epsr/highlights.txt); verified it does not mention the DWT front-end as necessary (already conforms to EPSR length and content rules).
+
+- **Compilation Verification:**
+  - `pdflatex` run on `paper_epsr/main.tex`: 0 errors, 0 warnings, 0 undefined citations/references. Output `main.pdf` generated cleanly (17 pages).
+
+
 
 
 

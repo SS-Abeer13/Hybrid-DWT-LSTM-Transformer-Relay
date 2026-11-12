@@ -1,20 +1,20 @@
 \begin{table}[t]
 \centering
-\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (39.4\,ms), and decision timing.}
+\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (\rawWinLenMs\,ms), and decision timing.}
 \label{tab:raw_ablation}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 Dataset & Metric & DWT Hybrid (\%) & Raw Hybrid (\%) & Diff (pt) & Discordant & $p_{\mathrm{Holm}}$ \\
 \midrule
-Plant~A CV (15 folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & 75 vs.\ 151 & \rawCvDepP \\
-                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & 69 vs.\ 55 & \rawCvSecP \\
-                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \dwtRescueWins{} vs.\ \rawRescueWins & \rawCvRescueP \\
+Plant~A CV (\cvNfold{} folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & \rawCvDepDiscRef{} vs.\ \rawCvDepDiscRaw & \rawCvDepP \\
+                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & \rawCvSecDiscRef{} vs.\ \rawCvSecDiscRaw & \rawCvSecP \\
+                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw & \rawCvRescueP \\
 \midrule
-Plant-A OOD ($n=299$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & 0 vs.\ 2 & \rawOodDepP \\
-                      & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & 6 vs.\ 1 & \rawOodSecP \\
+Plant-A OOD ($n=\oodN$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & \rawOodDepDiscRef{} vs.\ \rawOodDepDiscRaw & \rawOodDepP \\
+                      & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & \rawOodSecDiscRef{} vs.\ \rawOodSecDiscRaw & \rawOodSecP \\
 \midrule
-Plant~B Zero-Shot ($n=\zsDetB$) & Dependability & \rawZsDepDwt & \rawZsDepRaw & +\rawZsDepDiff & 1 vs.\ 5 & \rawZsDepP \\
-                                & Security      & \rawZsSecDwt & \rawZsSecRaw & +\rawZsSecDiff & 21 vs.\ 47 & \rawZsSecP \\
+Plant~B Zero-Shot ($n=\zsDetB$) & Dependability & \rawZsDepDwt & \rawZsDepRaw & +\rawZsDepDiff & \rawZsDepDiscRef{} vs.\ \rawZsDepDiscRaw & \rawZsDepP \\
+                                & Security      & \rawZsSecDwt & \rawZsSecRaw & +\rawZsSecDiff & \rawZsSecDiscRef{} vs.\ \rawZsSecDiscRaw & \rawZsSecP \\
 \bottomrule
 \end{tabular}
 \end{table}
