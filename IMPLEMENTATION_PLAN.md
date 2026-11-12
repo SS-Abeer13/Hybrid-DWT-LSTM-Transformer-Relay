@@ -1016,6 +1016,42 @@
   - **Decision Rule 3 FIRED:** Raw significantly better than DWT on Plant B (Security: +3.41 pt, $p_{\text{Holm}} = 8.74 \times 10^{-3}$). Reported plainly; author decides the framing.
   - **Decision Rule 4 FIRED:** H-R1 confirmed; one sentence that the raw hybrid beats the tuned harmonic 87T on Plant-A CV is included.
 
+### 2026-11-12 11:40 - Pre-Step 3 Checks: Plant-B Trace Audit (Check 1) & Tuned Harmonic 87T Descriptive Comparison (Check 2)
+
+- **Framing Decision:** Option B adopted. Keep the DWT-LSTM as the implemented / closed-loop system; report the raw-current ablation openly, including in the abstract.
+
+- **Check 1: Plant-B 3-Trace Audit & Re-Score:**
+  - **Audit:** D-RAW2 initial run evaluated 491 faults / 763 healthy ($n=1,254$ detectable), whereas the DWT zero-shot run evaluated 493 faults / 764 healthy ($n=1,257$ detectable).
+  - **3 Dropped Traces Identified:**
+    1. `296f6ae632ab2844373c9440f80363e273b71dce`: `Normal`, `should_trip = 0`, $I_{\text{fault}} = 0.0007\text{ pu}$.
+    2. `cf89b149a41399ed3bd9a20bc34cb6bbc2749082`: `Internal_AC`, `should_trip = 1`, $I_{\text{fault}} = 7.58\text{ pu}$.
+    3. `9c0ddd916758a9f7a9a7c319d0abdf937e7778f3`: `Internal_ABC`, `should_trip = 1`, $I_{\text{fault}} = 8.53\text{ pu}$.
+  - **Root Cause:** In `train_cv_raw.py`, `load_raw_plantb_traces` imported `relaxed_ok_trace` from `lstm_models/v3_checks.py` (which requires `checkPassed == 1`, the Plant-A validation filter). In `tools/run_plant_b_generalization_v5.py`, Plant B traces used `t.get("timingOK", 1) != 0 and t.get("duplicate", 0) != 1`. The 3 traces had a harmless noise flag in the generator (`noiseOK == 0.0`), which caused `checkPassed == 0.0`. They were dropped by the raw loader import, not by the shared exclusion rule.
+  - **Decisions on the 3 Traces:** Both DWT Hybrid and Raw Hybrid were 100 % correct on all 3 traces (correctly refrained from tripping on normal load, correctly tripped on both internal faults).
+  - **Re-Scoring on Full 1,257 Detectable Set ($n=493$ faults, $n=764$ healthy) with Frozen Thresholds:**
+    - DWT Hybrid: Dependability $92.70\,\%$ ($457/493$), Security $88.35\,\%$ ($675/764$).
+    - Raw Hybrid: Dependability $93.51\,\%$ ($461/493$), Security $91.75\,\%$ ($701/764$).
+  - **Re-Run 4 Transfer McNemar Tests (Holm-Bonferroni over 4):**
+    - Plant B Dependability: DWT $92.70\,\%$, Raw $93.51\,\%$, Diff $+0.81\text{ pt}$ (Disc: 1 vs 5), $p_{\text{raw}} = 0.2188$, $p_{\text{Holm}} = 0.4375$ (Not statistically significant).
+    - Plant B Security: DWT $88.35\,\%$, Raw $91.75\,\%$, Diff $+3.40\text{ pt}$ (Disc: 21 vs 47), $p_{\text{raw}} = 2.19 \times 10^{-3}$, $p_{\text{Holm}} = 8.75 \times 10^{-3}$ (**Statistically Significant Improvement**).
+    - OOD Dependability: DWT $97.99\,\%$, Raw $99.33\,\%$, Diff $+1.34\text{ pt}$ (Disc: 0 vs 2), $p_{\text{raw}} = 0.5000$, $p_{\text{Holm}} = 0.5000$ (Not statistically significant).
+    - OOD Security: DWT $96.00\,\%$, Raw $92.67\,\%$, Diff $-3.33\text{ pt}$ (Disc: 6 vs 1), $p_{\text{raw}} = 0.1250$, $p_{\text{Holm}} = 0.3750$ (Not statistically significant).
+  - **Old vs New Comparison:**
+    - Plant B Dep: $92.67\,\% \rightarrow 92.70\,\%$ (DWT), $93.48\,\% \rightarrow 93.51\,\%$ (Raw), Diff $+0.81\text{ pt}$, $p_{\text{Holm}} = 0.4375 \rightarrow 0.4375$.
+    - Plant B Sec: $88.34\,\% \rightarrow 88.35\,\%$ (DWT), $91.74\,\% \rightarrow 91.75\,\%$ (Raw), Diff $+3.41\text{ pt} \rightarrow +3.40\text{ pt}$, $p_{\text{Holm}} = 8.74 \times 10^{-3} \rightarrow 8.75 \times 10^{-3}$.
+    - Discordant counts are unchanged (1 vs 5, 21 vs 47).
+    - **Verdicts stand:** Zero significance calls flipped.
+
+- **Check 2: Descriptive Comparison (Not Pre-Registered) — Raw Hybrid vs Tuned Harmonic 87T (Frozen D-X2 Setting: Pickup $0.15\text{ pu}$, $k_2=0.15$, $k_5=0.20$):**
+  - **Plant B Zero-Shot** ($n=493$ faults, $n=764$ healthy):
+    - Dependability: Tuned Harmonic 87T = $94.12\,\%$ ($464/493$), Raw Hybrid = $93.51\,\%$ ($461/493$), Diff = $-0.61\text{ pt}$, Discordant: 16 vs 13, $p = 0.711$ (Not statistically significant).
+    - Security: Tuned Harmonic 87T = $98.95\,\%$ ($756/764$), Raw Hybrid = $91.75\,\%$ ($701/764$), Diff = $-7.20\text{ pt}$, Discordant: 60 vs 5, $p = 4.87 \times 10^{-13}$ (**Tuned Harmonic 87T significantly more secure by $+7.20\text{ pt}$**).
+  - **Plant-A OOD** ($n=149$ faults, $n=150$ healthy):
+    - Dependability: Tuned Harmonic 87T = $87.25\,\%$ ($130/149$), Raw Hybrid = $99.33\,\%$ ($148/149$), Diff = $+12.08\text{ pt}$, Discordant: 0 vs 18, $p = 7.63 \times 10^{-6}$ (**Raw Hybrid significantly more dependable by $+12.08\text{ pt}$**).
+    - Security: Tuned Harmonic 87T = $88.67\,\%$ ($133/150$), Raw Hybrid = $92.67\,\%$ ($139/150$), Diff = $+4.00\text{ pt}$, Discordant: 5 vs 11, $p = 0.210$ (Not statistically significant).
+  - **Conclusion:** On unseen Plant B, the tuned harmonic 87T beats every learned variant on security ($98.95\,\%$ vs Raw $91.75\,\%$ and DWT $88.35\,\%$, $p < 10^{-12}$), showing that cross-plant zero-shot transfer remains an open problem.
+
+
 
 
 

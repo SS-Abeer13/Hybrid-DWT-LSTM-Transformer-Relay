@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "lstm_models"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import relay87t  # noqa: E402
+import stress_dataset  # noqa: E402
 import train_trace_split as T  # noqa: E402
 from coverage_report_v5 import group_of  # noqa: E402
 from features12 import plant_compensated_diff, trace_features  # noqa: E402
@@ -454,7 +455,7 @@ def load_raw_plantb_traces(files: list[Path]) -> list[dict]:
     for fp in files:
         raw = load_traces(fp)
         for t in raw:
-            if not relaxed_ok_trace(t):
+            if t.get("timingOK", 1) == 0 or t.get("duplicate", 0) == 1:
                 continue
             fp_hash = t["fingerprint"]
             if fp_hash in unique:
@@ -466,7 +467,7 @@ def load_raw_plantb_traces(files: list[Path]) -> list[dict]:
             if t.get("inceptionTime") is not None and not np.isnan(t["inceptionTime"]):
                 t["onset"] = int(round(t["inceptionTime"] * 1600))
             else:
-                t["onset"] = -1
+                t["onset"] = stress_dataset.detect_fault_onset(t["primary"], t["secondary"])
             a87 = relay87t.analyse(t["primary"], t["secondary"], plant=plant)
             t["vote87"], t["highset"] = a87["vote"], a87["highset"]
             h87 = relay87t.analyse_harmonic(t["primary"], t["secondary"], plant=plant)

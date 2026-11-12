@@ -1,6 +1,6 @@
 Plant B Zero-Shot with Raw-Current LSTM (20261112_raw_lstm_final): thresholds {'ai_threshold': 0.98, 'solo_threshold': 0.995}
 
-[Proposed    ] Plant B: dep 93.48% [90.9, 95.3]% | sec 91.74% [89.6, 93.5]% | missed 32 / 491, false 63 / 763
-[Harmonic 87T] Plant B: dep 94.09% [91.6, 95.9]% | sec 98.95% [97.9, 99.5]% | missed 29 / 491, false 8 / 763
-[87T alone   ] Plant B: dep 84.52% [91.6, 95.9]% | sec 61.99% [58.5, 65.4]% | missed 29 / 491, false 290 / 763
-[LSTM alone  ] Plant B: dep 92.26% [89.6, 94.3]% | sec 89.78% [87.4, 91.7]% | missed 38 / 491, false 78 / 763
+[Proposed    ] Plant B: dep 93.51% [91.0, 95.4]% | sec 91.75% [89.6, 93.5]% | missed 32 / 493, false 63 / 764
+[Harmonic 87T] Plant B: dep 94.12% [91.7, 95.9]% | sec 98.95% [97.9, 99.5]% | missed 29 / 493, false 8 / 764
+[87T alone   ] Plant B: dep 84.58% [91.7, 95.9]% | sec 62.04% [58.5, 65.4]% | missed 29 / 493, false 290 / 764
+[LSTM alone  ] Plant B: dep 92.29% [89.6, 94.3]% | sec 89.79% [87.4, 91.7]% | missed 38 / 493, false 78 / 764

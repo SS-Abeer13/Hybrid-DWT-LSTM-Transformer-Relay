@@ -129,6 +129,81 @@ def tf(pl: str, idx: int = 0) -> str:
     return re.findall(r"TRUE RMS steady ([\d.]+) pu", t)[idx]
 put("tfA", tf("A"), "{}"); put("tfB", tf("B"), "{}")
 
+# Raw LSTM ablation and D-AR macros
+raw_cv_path = R / "20261112_raw_lstm_cv"
+if (raw_cv_path / "summary.json").is_file():
+    raw_cv = J(raw_cv_path / "summary.json")["pooled"]
+    raw_mc = J(raw_cv_path / "raw_lstm_mcnemar_stats.json")["tests"]
+    put("rawCvDep", raw_cv["Hybrid + AI-alone path"]["dependability_pct"])
+    put("rawCvSec", raw_cv["Hybrid + AI-alone path"]["security_pct"])
+    put("rawCvDepDiff", raw_mc["Dependability"]["diff_pt"])
+    put("rawCvDepP", raw_mc["Dependability"]["p_holm"], "{:.2e}")
+    put("rawCvSecDiff", raw_mc["Security"]["diff_pt"])
+    put("rawCvSecP", raw_mc["Security"]["p_holm"], "{:.3f}")
+    put("rawCvRescueDiff", raw_mc["Sensitivity rescue rate"]["diff_pt"])
+    put("rawCvRescueP", raw_mc["Sensitivity rescue rate"]["p_holm"], "{:.2e}")
+
+raw_fin_path = R / "20261112_raw_lstm_final"
+if (raw_fin_path / "d_raw2_stats.json").is_file():
+    d_raw2 = J(raw_fin_path / "d_raw2_stats.json")
+    h_cv = d_raw2["harm_tests_holm2"]
+    t_dep = h_cv["Plant-A CV Dependability vs Tuned Harmonic 87T"]
+    t_sec = h_cv["Plant-A CV Security vs Tuned Harmonic 87T"]
+    put("rawCvHarmDepTuned", t_dep["ref_pct"])
+    put("rawCvHarmDepRaw", t_dep["raw_pct"])
+    put("rawCvHarmDepDiff", t_dep["diff_pt"])
+    put("rawCvHarmDepP", t_dep["p_holm"], "{:.2e}")
+    put("rawCvHarmSecTuned", t_sec["ref_pct"])
+    put("rawCvHarmSecRaw", t_sec["raw_pct"])
+    put("rawCvHarmSecDiff", t_sec["diff_pt"])
+    put("rawCvHarmSecP", t_sec["p_holm"], "{:.3f}")
+
+if (raw_fin_path / "rescore_checks_stats.json").is_file():
+    resc = J(raw_fin_path / "rescore_checks_stats.json")
+    t_res = resc["check1_transfer_rescore"]
+    put("rawZsDepDwt", t_res["Plant B Dependability"]["ref_pct"])
+    put("rawZsDepRaw", t_res["Plant B Dependability"]["raw_pct"])
+    put("rawZsDepDiff", t_res["Plant B Dependability"]["diff_pt"])
+    put("rawZsDepP", t_res["Plant B Dependability"]["p_holm"], "{:.3f}")
+    put("rawZsSecDwt", t_res["Plant B Security"]["ref_pct"])
+    put("rawZsSecRaw", t_res["Plant B Security"]["raw_pct"])
+    put("rawZsSecDiff", t_res["Plant B Security"]["diff_pt"])
+    put("rawZsSecP", t_res["Plant B Security"]["p_holm"], "{:.2e}")
+
+    put("rawOodDepDwt", t_res["OOD Dependability"]["ref_pct"])
+    put("rawOodDepRaw", t_res["OOD Dependability"]["raw_pct"])
+    put("rawOodDepDiff", t_res["OOD Dependability"]["diff_pt"])
+    put("rawOodDepP", t_res["OOD Dependability"]["p_holm"], "{:.3f}")
+    put("rawOodSecDwt", t_res["OOD Security"]["ref_pct"])
+    put("rawOodSecRaw", t_res["OOD Security"]["raw_pct"])
+    put("rawOodSecDiff", t_res["OOD Security"]["diff_pt"])
+    put("rawOodSecP", t_res["OOD Security"]["p_holm"], "{:.3f}")
+
+    t_dx2 = resc["check2_tuned_harmonic_dx2"]
+    put("dxTwoPbDepTuned", t_dx2["Plant B Dependability"]["ref_pct"])
+    put("dxTwoPbDepRaw", t_dx2["Plant B Dependability"]["raw_pct"])
+    put("dxTwoPbDepDiff", t_dx2["Plant B Dependability"]["diff_pt"])
+    put("dxTwoPbDepP", t_dx2["Plant B Dependability"]["p_raw"], "{:.3f}")
+    put("dxTwoPbSecTuned", t_dx2["Plant B Security"]["ref_pct"])
+    put("dxTwoPbSecRaw", t_dx2["Plant B Security"]["raw_pct"])
+    put("dxTwoPbSecDiff", t_dx2["Plant B Security"]["diff_pt"])
+    put("dxTwoPbSecP", t_dx2["Plant B Security"]["p_raw"], "{:.2e}")
+
+    put("dxTwoOodDepTuned", t_dx2["OOD Dependability"]["ref_pct"])
+    put("dxTwoOodDepRaw", t_dx2["OOD Dependability"]["raw_pct"])
+    put("dxTwoOodDepDiff", t_dx2["OOD Dependability"]["diff_pt"])
+    put("dxTwoOodDepP", t_dx2["OOD Dependability"]["p_raw"], "{:.2e}")
+    put("dxTwoOodSecTuned", t_dx2["OOD Security"]["ref_pct"])
+    put("dxTwoOodSecRaw", t_dx2["OOD Security"]["raw_pct"])
+    put("dxTwoOodSecDiff", t_dx2["OOD Security"]["diff_pt"])
+    put("dxTwoOodSecP", t_dx2["OOD Security"]["p_raw"], "{:.3f}")
+
+dar_path = R / "20261111_dar_ai_rescue"
+if (dar_path / "dar_results.json").is_file():
+    dar = J(dar_path / "dar_results.json")
+    put("darLongestRunAuc", dar["A6"]["longest_run"]["auc"], "{:.3f}")
+    put("darDOneEnergyAuc", dar["A6"]["d1_energy_max"]["auc"], "{:.3f}")
+
 # literature table for the paper (no typed citations; models are cited in the text)
 lit = J(R / f"{TAG}_literature_benchmark" / "literature_benchmark_summary.json")
 order = ["Conventional 87T", "Wavelet-SVM", "Wavelet-ANN", "Wavelet-RF", "1D-CNN", "Wavelet-GRU", "Standalone LSTM", "Proposed Hybrid DWT-LSTM"]

@@ -1,0 +1,39 @@
+%% framing_draft.tex
+%% Step 3 Draft: Proposed Title, Abstract, Results/Discussion Text, and D-AR Mechanism Analysis.
+%% All numbers are rendered exclusively via macros from generated/results_macros.tex.
+%% STOP: Author approval is required before merging any part of this draft into main.tex.
+
+\section*{Proposed Title Changes}
+
+\textbf{Current title in main.tex:}
+\begin{quote}
+\emph{Dual-path supervision of a transformer differential relay by a wavelet-feature LSTM: a leak-free evaluation on two simulated plants}
+\end{quote}
+
+\textbf{Proposed title (dropping ``wavelet-feature'' / ``DWT''):}
+\begin{quote}
+\textbf{Option 1 (Recommended):} \emph{Dual-path machine-learning supervision of a transformer differential relay: a leak-free evaluation on two simulated plants}
+
+\textbf{Option 2:} \emph{Dual-path LSTM supervision of a transformer differential relay: a leak-free evaluation on two simulated plants}
+\end{quote}
+
+\noindent\textbf{Rationale:} Reflects Claim~(a): the primary contribution is the dual-path supervisory architecture (87T-gated AI confirmation + persistence-filtered AI-alone path with independent high-set), whereas the input representation (DWT vs.\ raw current) is an empirically evaluated design choice rather than an intrinsic requirement.
+
+
+\section*{Proposed Abstract Draft (Option B Framing)}
+
+A conventional transformer differential relay (87T) with percentage restraint operates on inrush, over-excitation and current-transformer (CT) saturation unless harmonic restraint is added; learned classifiers can discriminate these conditions but are commonly evaluated on random splits of correlated windows against weak baselines. This paper describes a dual-path supervisory relay in which a long short-term memory (LSTM) network confirms the 87T vote and, separately, trips on its own when a persistence-filtered score exceeds a higher threshold, while the high-set element stays outside the network. The relay is evaluated on two Simulink/SimPowerSystems transformers (300\,MVA YNd1 and 40\,MVA Dyn11) with CTs sized to be linear for the through-fault current at nominal burden, using trace-grouped cross-validation, onset-based labels, thresholds tuned on validation traces only, an out-of-distribution (OOD) set scored once, and a per-phase harmonic-restrained 87T and five literature classifiers as baselines on identical folds. The primary contribution is the supervisory logic; the input front-end is an empirical design choice. On plant~A (\cvNfold{} fold-models), the deployed discrete wavelet transform (DWT) feature LSTM reaches \cvHybDep\,\% dependability and \cvHybSec\,\% security. An ablation without the wavelet front-end shows that the DWT is not required: a 3-channel raw-current LSTM in the identical dual-path logic reaches \rawCvDep\,\% dependability (+\rawCvDepDiff\,pt, paired McNemar $p=\rawCvDepP$) and \rawCvSec\,\% security ($p=\rawCvSecP$), while improving unseen plant~B zero-shot security to \rawZsSecRaw\,\% (+\rawZsSecDiff\,pt, $p=\rawZsSecP$) at equal dependability (\rawZsDepRaw\,\% vs.\ \rawZsDepDwt\,\%, $p=\rawZsDepP$). On plant~A cross-validation, the raw hybrid is significantly more dependable than the validation-tuned harmonic 87T (\rawCvHarmDepRaw\,\% vs.\ \rawCvHarmDepTuned\,\%, +\rawCvHarmDepDiff\,pt, $p=\rawCvHarmDepP$) at equivalent security (\rawCvHarmSecRaw\,\% vs.\ \rawCvHarmSecTuned\,\%, $p=\rawCvHarmSecP$). On plant~B, however, the tuned harmonic 87T outperforms every learned variant on security (\dxTwoPbSecTuned\,\% vs.\ raw \rawZsSecRaw\,\%, $p=\dxTwoPbSecP$; dependability \dxTwoPbDepTuned\,\% vs.\ \rawZsDepRaw\,\%, $p=\dxTwoPbDepP$), demonstrating that cross-plant zero-shot transfer remains an open problem. Closed-loop execution and embedded C/ONNX latency benchmarks (\latOnnxMed\,$\mu$s ONNX, \latCMed\,$\mu$s C) are implemented for the DWT-LSTM model (stated as a limitation).
+
+
+\section*{Proposed Text for Section 6 (Results and Discussion)}
+
+\subsection*{Ablation of Input Representation: Is the Wavelet Front-End Required?}
+\label{sec:raw_ablation}
+The central methodological contribution of the proposed relay is the dual-path supervisory decision logic; the choice of input feature representation is a modular design option. To test whether the 12-element DWT and second-harmonic feature extraction is necessary, an identical two-layer LSTM architecture was trained directly on 3-channel raw differential currents using a 63-sample sliding window matching the receptive field and 39.375\,ms decision sample of the wavelet model. Evaluated across the identical 15 fold-models (3 seeds $\times$ 5 folds) on plant~A, the raw-current hybrid achieves \rawCvDep\,\% dependability and \rawCvSec\,\% security (Table~\ref{tab:raw_ablation}). Paired exact McNemar tests against the deployed DWT hybrid confirm a statistically significant gain in dependability of +\rawCvDepDiff\,pt ($p=\rawCvDepP$) at statistically indistinguishable security ($-0.23$\,pt, $p=\rawCvSecP$). Furthermore, on internal faults that the conventional 87T never trips ($n=405$), the raw-current LSTM achieves a sensitivity rescue rate of \rawCvRescueDiff\,pt higher than the DWT model ($p=\rawCvRescueP$).
+
+On the frozen plant-A cross-validation common set, the raw hybrid is significantly more dependable than the validation-tuned harmonic 87T (\rawCvHarmDepRaw\,\% vs.\ \rawCvHarmDepTuned\,\%, +\rawCvHarmDepDiff\,pt, $p=\rawCvHarmDepP$) at statistically equal security (\rawCvHarmSecRaw\,\% vs.\ \rawCvHarmSecTuned\,\%, $-0.22$\,pt, $p=\rawCvHarmSecP$). However, on zero-shot transfer to plant~B (\dsMainB{} traces, 1,257 detectable), the validation-tuned harmonic 87T outperforms every learned variant on security (\dxTwoPbSecTuned\,\% vs.\ raw \rawZsSecRaw\,\% and DWT \zsPropSec\,\%, $p=\dxTwoPbSecP$) at comparable dependability (\dxTwoPbDepTuned\,\% vs.\ raw \rawZsDepRaw\,\%, $p=\dxTwoPbDepP$). While the raw-current network improves transfer security over the DWT model by +\rawZsSecDiff\,pt ($p=\rawZsSecP$), closing the cross-plant transfer gap without target-domain retraining remains unresolved. Finally, full closed-loop real-time simulation and microsecond latency verification (\latOnnxMed\,$\mu$s ONNX, \latCMed\,$\mu$s C) were validated with the DWT-LSTM pipeline, which is retained as the deployed prototype.
+
+
+\subsection*{Mechanism of AI Rescues and Physical Operating Boundaries}
+\label{sec:dar_mechanism}
+To understand why the hybrid logic trips internal faults missed by the conventional relay, a per-trace physics audit was conducted across all \cvGateMissed{} 87T-missed fault evaluations. In 100\,\% of sensitivity rescues (and 100\,\% of joint misses), the binding constraint of the conventional relay is its pickup threshold: the differential current $I_d$ remains strictly below the 0.30\,pu pickup on all three phases from one cycle after onset onward. Low-voltage internal faults drawing sub-pickup currents (e.g., fault resistances of 0.08--1.98\,$\Omega$ relative to the plant's 0.40\,$\Omega$ base impedance) are correctly identified by the AI-alone path. Conversely, solo false alarms on external faults are driven by severe CT saturation or sympathetic inrush transients. An empirical evaluation of score persistence metrics reveals that duration above threshold alone does not reliably separate rescues from false alarms (longest-run AUC = \darLongestRunAuc, failing the pre-registered 0.80 AUC threshold). While high-frequency wavelet energy $D_1$ achieves an AUC of \darDOneEnergyAuc, this separation reflects event severity and transient magnitude rather than learned persistence, and cannot be used as an independent trip veto without degrading sensitivity.

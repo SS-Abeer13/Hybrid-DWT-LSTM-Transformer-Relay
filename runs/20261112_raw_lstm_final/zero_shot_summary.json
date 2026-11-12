@@ -1,18 +1,18 @@
 {
  "Proposed": {
-  "n_fault": 491,
-  "n_healthy": 763,
-  "dependability_pct": 93.48268839103869,
-  "security_pct": 91.74311926605505,
+  "n_fault": 493,
+  "n_healthy": 764,
+  "dependability_pct": 93.50912778904666,
+  "security_pct": 91.75392670157068,
   "missed": 32,
   "false_trips": 63,
   "pre_fault_trips": 0,
   "operate": {
-   "n": 459,
+   "n": 461,
    "median_ms": 14.375,
    "p90_ms": 19.375,
    "max_ms": 39.375,
-   "within_1_cycle_pct": 93.4640522875817,
+   "within_1_cycle_pct": 93.49240780911063,
    "within_2_cycles_pct": 100.0
   },
   "undetectable": {
@@ -142,22 +142,22 @@
     "median_ms": 18.125
    },
    "Internal LV solid": {
-    "n": 196,
-    "correct": 196,
+    "n": 198,
+    "correct": 198,
     "correct_pct": 100.0,
     "ci95": [
-     98.07767752059631,
+     98.09672535295006,
      100.0
     ],
     "should_trip": true,
     "median_ms": 15.0
    },
    "Normal": {
-    "n": 119,
-    "correct": 119,
+    "n": 120,
+    "correct": 120,
     "correct_pct": 100.0,
     "ci95": [
-     96.87272064186726,
+     96.89797289440706,
      100.0
     ],
     "should_trip": false,
@@ -200,29 +200,29 @@
   "variant": "Proposed",
   "missed_trips": 32,
   "dependability_ci95": [
-   90.94425981236847,
-   95.34597932678231
+   90.9804127256028,
+   95.36501406635664
   ],
   "security_ci95": [
-   89.57476868895297,
-   93.49323388159095
+   89.58823264669738,
+   93.50182134360479
   ]
  },
  "Harmonic 87T": {
-  "n_fault": 491,
-  "n_healthy": 763,
-  "dependability_pct": 94.09368635437882,
-  "security_pct": 98.95150720838795,
+  "n_fault": 493,
+  "n_healthy": 764,
+  "dependability_pct": 94.11764705882352,
+  "security_pct": 98.95287958115183,
   "missed": 29,
   "false_trips": 8,
   "pre_fault_trips": 0,
   "operate": {
-   "n": 462,
-   "median_ms": 14.375,
+   "n": 464,
+   "median_ms": 14.0625,
    "p90_ms": 18.125,
    "max_ms": 80.0,
-   "within_1_cycle_pct": 96.53679653679653,
-   "within_2_cycles_pct": 98.7012987012987
+   "within_1_cycle_pct": 96.55172413793103,
+   "within_2_cycles_pct": 98.70689655172413
   },
   "undetectable": {
    "n": 32,
@@ -351,22 +351,22 @@
     "median_ms": 17.1875
    },
    "Internal LV solid": {
-    "n": 196,
-    "correct": 196,
+    "n": 198,
+    "correct": 198,
     "correct_pct": 100.0,
     "ci95": [
-     98.07767752059631,
+     98.09672535295006,
      100.0
     ],
     "should_trip": true,
-    "median_ms": 15.9375
+    "median_ms": 15.625
    },
    "Normal": {
-    "n": 119,
-    "correct": 119,
+    "n": 120,
+    "correct": 120,
     "correct_pct": 100.0,
     "ci95": [
-     96.87272064186726,
+     96.89797289440706,
      100.0
     ],
     "should_trip": false,
@@ -409,24 +409,24 @@
   "variant": "Harmonic 87T",
   "missed_trips": 29,
   "dependability_ci95": [
-   91.64623696475671,
-   95.85651138946412
+   91.67960657224062,
+   95.87344856645952
   ],
   "security_ci95": [
-   97.94477450400103,
-   99.46778110070274
+   97.9474464277162,
+   99.46847894022429
   ]
  },
  "87T alone": {
-  "n_fault": 491,
-  "n_healthy": 763,
-  "dependability_pct": 84.5213849287169,
-  "security_pct": 61.9921363040629,
+  "n_fault": 493,
+  "n_healthy": 764,
+  "dependability_pct": 84.58417849898579,
+  "security_pct": 62.04188481675392,
   "missed": 29,
   "false_trips": 290,
   "pre_fault_trips": 47,
   "operate": {
-   "n": 415,
+   "n": 417,
    "median_ms": 1.25,
    "p90_ms": 3.125,
    "max_ms": 17.5,
@@ -560,22 +560,22 @@
     "median_ms": 6.5625
    },
    "Internal LV solid": {
-    "n": 196,
-    "correct": 196,
+    "n": 198,
+    "correct": 198,
     "correct_pct": 100.0,
     "ci95": [
-     98.07767752059631,
+     98.09672535295006,
      100.0
     ],
     "should_trip": true,
     "median_ms": 1.25
    },
    "Normal": {
-    "n": 119,
-    "correct": 119,
+    "n": 120,
+    "correct": 120,
     "correct_pct": 100.0,
     "ci95": [
-     96.87272064186726,
+     96.89797289440706,
      100.0
     ],
     "should_trip": false,
@@ -618,28 +618,28 @@
   "variant": "87T alone",
   "missed_trips": 29,
   "dependability_ci95": [
-   91.64623696475671,
-   95.85651138946412
+   91.67960657224062,
+   95.87344856645952
   ],
   "security_ci95": [
-   58.495889907618256,
-   65.3682301401204
+   58.54857349341698,
+   65.41470226554162
   ]
  },
  "LSTM alone": {
-  "n_fault": 491,
-  "n_healthy": 763,
-  "dependability_pct": 92.26069246435846,
-  "security_pct": 89.77719528178244,
+  "n_fault": 493,
+  "n_healthy": 764,
+  "dependability_pct": 92.2920892494929,
+  "security_pct": 89.79057591623037,
   "missed": 38,
   "false_trips": 78,
   "pre_fault_trips": 0,
   "operate": {
-   "n": 453,
+   "n": 455,
    "median_ms": 16.25,
    "p90_ms": 20.0,
    "max_ms": 36.875,
-   "within_1_cycle_pct": 90.72847682119205,
+   "within_1_cycle_pct": 90.76923076923077,
    "within_2_cycles_pct": 100.0
   },
   "undetectable": {
@@ -769,22 +769,22 @@
     "median_ms": 18.125
    },
    "Internal LV solid": {
-    "n": 196,
-    "correct": 196,
+    "n": 198,
+    "correct": 198,
     "correct_pct": 100.0,
     "ci95": [
-     98.07767752059631,
+     98.09672535295006,
      100.0
     ],
     "should_trip": true,
     "median_ms": 16.25
    },
    "Normal": {
-    "n": 119,
-    "correct": 119,
+    "n": 120,
+    "correct": 120,
     "correct_pct": 100.0,
     "ci95": [
-     96.87272064186726,
+     96.89797289440706,
      100.0
     ],
     "should_trip": false,
@@ -827,12 +827,12 @@
   "variant": "LSTM alone",
   "missed_trips": 38,
   "dependability_ci95": [
-   89.55544995622888,
-   94.30977075278184
+   89.59710166070269,
+   94.33306843777538
   ],
   "security_ci95": [
-   87.42445683265035,
-   91.73139491039541
+   87.4406765194874,
+   91.74232164054979
   ]
  }
 }
