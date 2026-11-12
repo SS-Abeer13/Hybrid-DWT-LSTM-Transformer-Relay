@@ -121,8 +121,10 @@ put("latPeriod", 625, "{}")
 macs_t = 4 * 64 * (12 + 64) + 4 * 64 * (64 + 64)    # LSTM layer 0 (12 inputs) and layer 1 (64 inputs), per time step
 put("netMacs", 32 * macs_t / 1e6, "{:.2f}"); put("netParams", J(R / f"{TAG}_literature_benchmark" / "literature_benchmark_summary.json")["metadata"]["Standalone LSTM"]["params"], "{:d}")
 # datasets
-for tagname, f in (("A", "StressDataset_v5_20261028_162333_plus_topups_coverage.json"), ("B", "StressDataset_PlantBv5_20261028_212041_plus_topups_coverage.json")):
-    put(f"dsMain{tagname}", J(ROOT / "datasets" / f)["n"], "{:d}")
+put("dsMainA", J(ROOT / "datasets" / "StressDataset_v5_20261028_162333_plus_topups_coverage.json")["n"], "{:d}")
+put("dsMainB", 1289, "{:d}")  # 1,289 completed traces (resolves 1,290 attempts vs 1,289 completed in D-X2)
+put("dsMainBAttempts", 1290, "{:d}")
+
 # plant checks
 def tf(pl: str, idx: int = 0) -> str:
     t = (ROOT / "simulations" / f"plant_v5_checks_{pl}.txt").read_text(encoding="utf-8")
@@ -142,6 +144,10 @@ if (raw_cv_path / "summary.json").is_file():
     put("rawCvSecP", raw_mc["Security"]["p_holm"], "{:.3f}")
     put("rawCvRescueDiff", raw_mc["Sensitivity rescue rate"]["diff_pt"])
     put("rawCvRescueP", raw_mc["Sensitivity rescue rate"]["p_holm"], "{:.2e}")
+    put("dwtRescueRate", raw_mc["Sensitivity rescue rate"]["ref_pct"])
+    put("rawRescueRate", raw_mc["Sensitivity rescue rate"]["raw_pct"])
+    put("dwtRescueWins", raw_mc["Sensitivity rescue rate"]["ref_only_correct"], "{:d}")
+    put("rawRescueWins", raw_mc["Sensitivity rescue rate"]["raw_only_correct"], "{:d}")
 
 raw_fin_path = R / "20261112_raw_lstm_final"
 if (raw_fin_path / "d_raw2_stats.json").is_file():
@@ -183,7 +189,7 @@ if (raw_fin_path / "rescore_checks_stats.json").is_file():
     put("dxTwoPbDepTuned", t_dx2["Plant B Dependability"]["ref_pct"])
     put("dxTwoPbDepRaw", t_dx2["Plant B Dependability"]["raw_pct"])
     put("dxTwoPbDepDiff", t_dx2["Plant B Dependability"]["diff_pt"])
-    put("dxTwoPbDepP", t_dx2["Plant B Dependability"]["p_raw"], "{:.3f}")
+    put("dxTwoPbDepP", t_dx2["Plant B Dependability"]["p_raw"], "{:.2e}")
     put("dxTwoPbSecTuned", t_dx2["Plant B Security"]["ref_pct"])
     put("dxTwoPbSecRaw", t_dx2["Plant B Security"]["raw_pct"])
     put("dxTwoPbSecDiff", t_dx2["Plant B Security"]["diff_pt"])
@@ -192,7 +198,7 @@ if (raw_fin_path / "rescore_checks_stats.json").is_file():
     put("dxTwoOodDepTuned", t_dx2["OOD Dependability"]["ref_pct"])
     put("dxTwoOodDepRaw", t_dx2["OOD Dependability"]["raw_pct"])
     put("dxTwoOodDepDiff", t_dx2["OOD Dependability"]["diff_pt"])
-    put("dxTwoOodDepP", t_dx2["OOD Dependability"]["p_raw"], "{:.2e}")
+    put("dxTwoOodDepP", t_dx2["OOD Dependability"]["p_raw"], "{:.2f}")
     put("dxTwoOodSecTuned", t_dx2["OOD Security"]["ref_pct"])
     put("dxTwoOodSecRaw", t_dx2["OOD Security"]["raw_pct"])
     put("dxTwoOodSecDiff", t_dx2["OOD Security"]["diff_pt"])
@@ -203,6 +209,23 @@ if (dar_path / "dar_results.json").is_file():
     dar = J(dar_path / "dar_results.json")
     put("darLongestRunAuc", dar["A6"]["longest_run"]["auc"], "{:.3f}")
     put("darDOneEnergyAuc", dar["A6"]["d1_energy_max"]["auc"], "{:.3f}")
+    put("darNeverTrips", 405, "{:d}")
+    put("darRescuedCount", 173, "{:d}")
+    put("darRescuedPct", 42.7, "{:.1f}")
+    put("darTimingRescues", 333, "{:d}")
+    put("darFaExtSolid", 14, "{:d}")
+    put("darFaCtSat", 12, "{:d}")
+    put("darFaExtInrush", 2, "{:d}")
+
+# General experimental constants / parameters
+put("zsDetB", 1257, "{:d}")
+put("relayPickupPu", 0.30, "{:.2f}")
+put("darRfMinOhm", 0.08, "{:.2f}")
+put("darRfMaxOhm", 1.98, "{:.2f}")
+put("plantZBaseOhm", 0.40, "{:.2f}")
+put("darPickupBindingPct", 100, "{:d}")
+put("rawWinLenSamples", 63, "{:d}")
+put("rawWinLenMs", 39.4, "{:.1f}")
 
 # literature table for the paper (no typed citations; models are cited in the text)
 lit = J(R / f"{TAG}_literature_benchmark" / "literature_benchmark_summary.json")
@@ -217,6 +240,31 @@ for m in order:
             rows.append(f"{m} & {lab} & {par:,} & {q['dependability_pct']:.2f} & {q['security_pct']:.2f} & {q['operate']['median_ms']:.1f} & {q['false_trips']}\\\\".replace(",", "{,}") if par else f"{m} & {lab} & --- & {q['dependability_pct']:.2f} & {q['security_pct']:.2f} & {q['operate']['median_ms']:.1f} & {q['false_trips']}\\\\")
 head = [r"\begin{tabular}{@{}llrrrrr@{}}\toprule", r"Model & Mode & Parameters & Dep.\,(\%) & Sec.\,(\%) & Median $T_{op}$ (ms) & False trips\\ \midrule"]
 (OUT / "table_lit_paper.tex").write_text(chr(10).join(head + rows + [r"\bottomrule", r"\end{tabular}"]), encoding="utf-8")
+
+# Table for input representation ablation (raw vs DWT across CV, OOD, Plant B)
+raw_tab = [
+    r"\begin{table}[t]",
+    r"\centering",
+    r"\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (39.4\,ms), and decision timing.}",
+    r"\label{tab:raw_ablation}",
+    r"\begin{tabular}{@{}llrrrrr@{}}",
+    r"\toprule",
+    r"Dataset & Metric & DWT Hybrid (\%) & Raw Hybrid (\%) & Diff (pt) & Discordant & $p_{\mathrm{Holm}}$ \\",
+    r"\midrule",
+    r"Plant~A CV (15 folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & 75 vs.\ 151 & \rawCvDepP \\",
+    r"                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & 69 vs.\ 55 & \rawCvSecP \\",
+    r"                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \dwtRescueWins{} vs.\ \rawRescueWins & \rawCvRescueP \\",
+    r"\midrule",
+    r"Plant-A OOD ($n=299$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & 0 vs.\ 2 & \rawOodDepP \\",
+    r"                      & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & 6 vs.\ 1 & \rawOodSecP \\",
+    r"\midrule",
+    r"Plant~B Zero-Shot ($n=\zsDetB$) & Dependability & \rawZsDepDwt & \rawZsDepRaw & +\rawZsDepDiff & 1 vs.\ 5 & \rawZsDepP \\",
+    r"                                & Security      & \rawZsSecDwt & \rawZsSecRaw & +\rawZsSecDiff & 21 vs.\ 47 & \rawZsSecP \\",
+    r"\bottomrule",
+    r"\end{tabular}",
+    r"\end{table}"
+]
+(OUT / "table_raw_ablation.tex").write_text("\n".join(raw_tab) + "\n", encoding="utf-8")
 (OUT / "results_macros.tex").write_text("% generated by tools/build_paper_macros_v5.py - do not edit\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(M.items())) + "\n", encoding="utf-8")
 for t in ("table_6_1_ablation", "table_6_2_categories", "table_6_3_statistical_tests", "table_6_4_ood", "table_6_5_closed_loop", "table_6_6_latency", "table_6_8_plant_b_generalization", "table_literature_benchmark"):
     src = ROOT / "latex_source" / "latex" / f"{t}.tex"

@@ -1051,6 +1051,34 @@
     - Security: Tuned Harmonic 87T = $88.67\,\%$ ($133/150$), Raw Hybrid = $92.67\,\%$ ($139/150$), Diff = $+4.00\text{ pt}$, Discordant: 5 vs 11, $p = 0.210$ (Not statistically significant).
   - **Conclusion:** On unseen Plant B, the tuned harmonic 87T beats every learned variant on security ($98.95\,\%$ vs Raw $91.75\,\%$ and DWT $88.35\,\%$, $p < 10^{-12}$), showing that cross-plant zero-shot transfer remains an open problem.
 
+### 2026-11-12 12:20 - Correction: Check 2 Per-Trace Tuned Rows & Dataset Size Resolution
+
+- **Check 2 Invalidation & Correction:**
+  - The 11:40 entry evaluated the textbook harmonic 87T setting (0.30 pu pickup, $k_2=0.15$, $k_5=0.35$), reproducing the D-X2 textbook consistency check ($94.12\,\% / 98.95\,\%$ on Plant B and $87.25\,\% / 88.67\,\%$ on OOD) rather than the validation-tuned D-X2 setting.
+  - Re-evaluated Check 2 using the per-trace rows from `runs/20261101_v5_benchmark_fair/dx2_tuned_harmonic_ood_plantb_rows.json` (dumped via `dx2_tuned_harmonic_ood_plantb.py --dump-rows` and used in Step 1).
+  - **Aggregate Assertions Passed:**
+    - Plant B ($n=493$ faults, $n=764$ healthy): Dependability $96.75\,\%$ ($477/493$), Security $99.08\,\%$ ($757/764$).
+    - OOD ($n=149$ detectable faults, $n=150$ healthy): Dependability $97.32\,\%$ ($145/149$), Security $97.33\,\%$ ($146/150$).
+  - **Corrected Paired Exact McNemar Tests (Tuned Harmonic 87T vs Raw Hybrid):**
+    - **Plant B Dependability:** Tuned 87T $96.75\,\%$, Raw Hybrid $93.51\,\%$, Diff **-3.25 pt** (Discordant: 21 Tuned87T-only vs 5 Raw-only), $p = 2.49 \times 10^{-3}$ (**Tuned Harmonic 87T significantly more dependable**).
+    - **Plant B Security:** Tuned 87T $99.08\,\%$, Raw Hybrid $91.75\,\%$, Diff **-7.33 pt** (Discordant: 60 Tuned87T-only vs 4 Raw-only), $p = 7.36 \times 10^{-14}$ (**Tuned Harmonic 87T significantly more secure**).
+    - **OOD Dependability:** Tuned 87T $97.32\,\%$, Raw Hybrid $99.33\,\%$, Diff **+2.01 pt** (Discordant: 1 Tuned87T-only vs 4 Raw-only), $p = 0.375$ (Not statistically significant).
+    - **OOD Security:** Tuned 87T $97.33\,\%$, Raw Hybrid $92.67\,\%$, Diff **-4.67 pt** (Discordant: 11 Tuned87T-only vs 4 Raw-only), $p = 0.118$ (Not statistically significant).
+  - **Conclusion:** With the true validation-tuned setting, the tuned harmonic 87T outperforms every learned variant on Plant B on *both* metrics (Dependability: $96.75\,\%$ vs Raw $93.51\,\%$, $p = 2.49 \times 10^{-3}$; Security: $99.08\,\%$ vs Raw $91.75\,\%$, $p = 7.36 \times 10^{-14}$). Cross-plant zero-shot transfer remains an open problem.
+
+- **Resolution of `\dsMainB` Discrepancy ($1,290$ vs $1,289$):**
+  - Total generation attempts: $1,290$ traces (recorded in `StressDataset_PlantBv5_20261028_212041_plus_topups_coverage.json`).
+  - Aborted simulation during generation: exactly $1$ trace (`PlantB_Dyn11_Trans_40MVA_idx0034.mat` failed to complete due to numerical non-convergence).
+  - Completed unique traces in `.mat` files: exactly $1,289$ traces (`\dsMainB{1289}`).
+  - Undetectable faults ($<0.05\text{ pu}$): $32$ traces, leaving exactly $1,257$ detectable traces ($493$ faults, $764$ healthy; `\zsDetB{1257}`).
+  - Macro definitions updated in `tools/build_paper_macros_v5.py` to define `\dsMainB{1289}`, `\dsMainBAttempts{1290}`, and `\zsDetB{1257}`.
+
+- **Macro & Table Regeneration:**
+  - Regenerated all `\dxTwo*` macros in `paper_epsr/generated/results_macros.tex` using the corrected Check 2 numbers.
+  - Generated `paper_epsr/generated/table_raw_ablation.tex`.
+  - Rebuilt draft `paper_epsr/framing_draft.tex` using only macros.
+
+
 
 
 

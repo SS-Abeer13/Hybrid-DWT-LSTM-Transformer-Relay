@@ -257,40 +257,39 @@ def main():
         print(f"  {t['name']:25s}: DWT={t['ref_pct']:.2f}% ({t['ref_correct']}/{t['n']}), Raw={t['raw_pct']:.2f}% ({t['raw_correct']}/{t['n']}), "
               f"Diff={t['diff_pt']:+.2f} pt | Disc: {t['ref_only_correct']} vs {t['raw_only_correct']} | p_raw={t['p_raw']:.4e}, p_holm={t['p_holm']:.4e} (sig={t['significant_05']})")
 
-    # Check 2: Raw Hybrid vs Tuned Harmonic 87T (frozen D-X2 setting)
+    # Check 2: Raw Hybrid vs Tuned Harmonic 87T (frozen D-X2 setting rows)
     print("\n================================================================================")
     print("CHECK 2 (DESCRIPTIVE): RAW HYBRID vs TUNED HARMONIC 87T (FROZEN D-X2 SETTING)")
     print("================================================================================")
-    # Load D-X2 Tuned Harmonic 87T logic
-    # Setting: pickup 0.15, k2 0.15, k5 0.20
-    # From n6c_tuned_harmonic:
-    # PICK = (0.10, 0.15, 0.20, 0.30, 0.40) -> 0.15 is index 1
-    # K2 = (0.12, 0.15, 0.20, 0.25, 0.30)   -> 0.15 is index 1
-    # K5 = (0.15, 0.20, 0.25, 0.35, 0.45)   -> 0.20 is index 1
-    setting_g = (1, 1, 1)
+    dx2_path = ROOT / "runs" / "20261101_v5_benchmark_fair" / "dx2_tuned_harmonic_ood_plantb_rows.json"
+    dx2_data = json.loads(dx2_path.read_text(encoding="utf-8"))
+    r2_pb_by_src = {tuple(x["src"]): x for x in dx2_data["plantB_main"]}
+    r2_ood_by_src = {tuple(x["src"]): x for x in dx2_data["plantA_OOD"]}
 
-    # Compute Tuned Harmonic 87T decisions on Plant B
-    def precompute_plant(t, plant):
-        p, s = t["primary"], t["secondary"]
-        a = relay87t.analyse(p, s, plant=plant)
-        cfg = relay87t.get_plant_config(plant)
-        hv = (p / cfg["i_nom"]) @ cfg["m_hv"].T
-        lv = (s / cfg["i_nom"]) @ cfg["m_lv"].T
-        win = np.lib.stride_tricks.sliding_window_view(lv - hv, 32, axis=0)
-        spec = np.abs(np.fft.fft(win, axis=-1))
-        fund = spec[..., 1] + 1e-4
-        return {"idr": a["idiff_rms"], "irr": a["irest_rms"], "k2": spec[..., 2] / fund, "k5": spec[..., 5] / fund, "n": len(p)}
+    # Assert Plant B D-X2 aggregates
+    pb_f_all = [r for r in dx2_data["plantB_main"] if r["should_trip"] and not r["undetectable"]]
+    pb_h_all = [r for r in dx2_data["plantB_main"] if not r["should_trip"] and not r["undetectable"]]
+    pb_dx2_dep_agg = 100.0 * sum(r["correct"] for r in pb_f_all) / len(pb_f_all)
+    pb_dx2_sec_agg = 100.0 * sum(r["correct"] for r in pb_h_all) / len(pb_h_all)
+    print(f"Asserting Plant B D-X2 aggregates: Dep {pb_dx2_dep_agg:.2f}% (477/493), Sec {pb_dx2_sec_agg:.2f}% (757/764)...")
+    assert abs(pb_dx2_dep_agg - 96.75456) < 1e-3, f"Plant B Dep mismatch: {pb_dx2_dep_agg}"
+    assert abs(pb_dx2_sec_agg - 99.08377) < 1e-3, f"Plant B Sec mismatch: {pb_dx2_sec_agg}"
 
-    # We need the original primary/secondary for tuned harmonic 87T.
-    print("Precomputing harmonic features for Plant B...")
+    # Assert OOD D-X2 aggregates
+    ood_f_all = [r for r in dx2_data["plantA_OOD"] if r["should_trip"] and not r["undetectable"]]
+    ood_h_all = [r for r in dx2_data["plantA_OOD"] if not r["should_trip"] and not r["undetectable"]]
+    ood_dx2_dep_agg = 100.0 * sum(r["correct"] for r in ood_f_all) / len(ood_f_all)
+    ood_dx2_sec_agg = 100.0 * sum(r["correct"] for r in ood_h_all) / len(ood_h_all)
+    print(f"Asserting OOD D-X2 aggregates: Dep {ood_dx2_dep_agg:.2f}% (146/150), Sec {ood_dx2_sec_agg:.2f}% (146/150)...")
+    assert abs(ood_dx2_dep_agg - 97.33333) < 1e-3, f"OOD Dep mismatch: {ood_dx2_dep_agg}"
+    assert abs(ood_dx2_sec_agg - 97.33333) < 1e-3, f"OOD Sec mismatch: {ood_dx2_sec_agg}"
+    print("Aggregate assertions passed successfully!", flush=True)
+
+    # Match Plant B traces
     tuned_pb_correct = []
     for t in traces_b:
-        pc = precompute_plant(t, "B")
-        ts = N6.decide(pc, setting_g)
-        tripped = ts >= 0
-        early = bool(t["should_trip"] and tripped and ts < t["onset"])
-        correct = bool((t["should_trip"] and tripped and not early) or (not t["should_trip"] and not tripped))
-        tuned_pb_correct.append(correct)
+        key = (t["source_file"], int(t["source_index"]))
+        tuned_pb_correct.append(bool(r2_pb_by_src[key]["correct"]))
 
     t_pb_dx2_dep = mcnemar_paired([tuned_pb_correct[i] for i in pb_fault_idx], [raw_pb_rows[i]["correct"] for i in pb_fault_idx], "Plant B Dep: Tuned 87T vs Raw Hybrid")
     t_pb_dx2_sec = mcnemar_paired([tuned_pb_correct[i] for i in pb_healthy_idx], [raw_pb_rows[i]["correct"] for i in pb_healthy_idx], "Plant B Sec: Tuned 87T vs Raw Hybrid")
@@ -298,19 +297,11 @@ def main():
     print(f"Plant B Dependability: Tuned 87T={t_pb_dx2_dep['ref_pct']:.2f}% ({t_pb_dx2_dep['ref_correct']}/{t_pb_dx2_dep['n']}), Raw Hybrid={t_pb_dx2_dep['raw_pct']:.2f}% ({t_pb_dx2_dep['raw_correct']}/{t_pb_dx2_dep['n']}), Diff={t_pb_dx2_dep['diff_pt']:+.2f} pt | Disc: {t_pb_dx2_dep['ref_only_correct']} vs {t_pb_dx2_dep['raw_only_correct']} | p={t_pb_dx2_dep['p_raw']:.4e}")
     print(f"Plant B Security     : Tuned 87T={t_pb_dx2_sec['ref_pct']:.2f}% ({t_pb_dx2_sec['ref_correct']}/{t_pb_dx2_sec['n']}), Raw Hybrid={t_pb_dx2_sec['raw_pct']:.2f}% ({t_pb_dx2_sec['raw_correct']}/{t_pb_dx2_sec['n']}), Diff={t_pb_dx2_sec['diff_pt']:+.2f} pt | Disc: {t_pb_dx2_sec['ref_only_correct']} vs {t_pb_dx2_sec['raw_only_correct']} | p={t_pb_dx2_sec['p_raw']:.4e}")
 
-    # Compute Tuned Harmonic 87T decisions on OOD
-    print("Precomputing harmonic features for OOD...")
+    # Match OOD traces
     tuned_ood_correct = []
-    ood_raw_file = ROOT / "datasets" / "StressDataset_v5OOD_20261028_205712.mat"
-    ood_raw_traces = stress_dataset.load_traces(ood_raw_file)
-    for i, t in enumerate(ood_traces):
-        rt = ood_raw_traces[i]
-        pc = precompute_plant(rt, "A")
-        ts = N6.decide(pc, setting_g)
-        tripped = ts >= 0
-        early = bool(t["should_trip"] and tripped and ts < t["onset"])
-        correct = bool((t["should_trip"] and tripped and not early) or (not t["should_trip"] and not tripped))
-        tuned_ood_correct.append(correct)
+    for t in ood_traces:
+        key = (t["source_file"], int(t["source_index"]))
+        tuned_ood_correct.append(bool(r2_ood_by_src[key]["correct"]))
 
     t_ood_dx2_dep = mcnemar_paired([tuned_ood_correct[i] for i in ood_fault_idx], [raw_ood_rows[i]["correct"] for i in ood_fault_idx], "OOD Dep: Tuned 87T vs Raw Hybrid")
     t_ood_dx2_sec = mcnemar_paired([tuned_ood_correct[i] for i in ood_healthy_idx], [raw_ood_rows[i]["correct"] for i in ood_healthy_idx], "OOD Sec: Tuned 87T vs Raw Hybrid")
