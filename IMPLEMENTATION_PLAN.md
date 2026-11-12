@@ -951,6 +951,73 @@
   - **H-AR9: REJECTED.** The raw-current LSTM hybrid is significantly *more* dependable (+2.03 pt, $p < 10^{-5}$) at statistically equivalent security ($p = 0.243$), and achieves +13.58 pt higher rescue rate on internal faults missed by the 87T.
   - **Decision Rule 3 FIRED:** *"Significantly better on >= 1 metric and not worse on the other: report it plainly ('a raw-current LSTM matches or beats the DWT-LSTM'). It goes into the abstract-level discussion, and the author decides the framing. No re-tuning of the raw model in either direction."*
 
+### 2026-11-12 10:33 - D-RAW2 Pre-Registration: Raw-Current LSTM Final Model, Transfer, and Benchmark Tests
+
+- **D-RAW2 design (fixed now):**
+  - Add a `final` mode to lstm_models/train_cv_raw.py that mirrors train_cv_v5.py cmd_final exactly (same split seed, same budget, plateau thresholds on its own validation split). Train once. Score once on the plant-A OOD set and the plant-B zero-shot set (plant_compensated_diff with plant="B"), same trace sets and exclusions as the DWT final model. No retraining or threshold change after seeing OOD / plant B.
+  - Paired exact McNemar, raw hybrid vs DWT hybrid, on the same traces: plant B dependability + security, OOD dependability + security (Holm over 4). Also on the plant-A CV common set: raw hybrid vs the tuned harmonic 87T (extended grid, n6c_tuned_rows_ext.json), dependability + security (Holm over 2).
+- **Hypotheses (written 2026-11-12, before these numbers exist):**
+  - **H-R1:** on the plant-A CV common set, the raw hybrid is significantly more dependable than the tuned harmonic 87T and not significantly less secure.
+  - **H-R2:** on plant B, the raw hybrid is within 3 pt of the DWT hybrid on both metrics and not significantly different (it does not fix the transfer gap).
+  - **H-R3:** on OOD, the raw hybrid is within 3 pt of the DWT hybrid on both metrics (n is small; descriptive).
+- **Decision rules (fixed now):**
+  1. Raw not significantly worse than DWT on plant B (either metric): the paper presents the raw-current LSTM as the stronger variant in the ablation, and the abstract states the DWT front-end is not needed on this bench. The closed-loop / ONNX model stays the DWT-LSTM; that is stated as a limitation.
+  2. Raw significantly worse than DWT on plant B (either metric): the paper reports "raw wins in distribution, DWT transfers better", with the measured numbers.
+  3. Raw significantly better than DWT on plant B: report plainly; I decide the framing.
+  4. H-R1 confirmed: one sentence that the raw hybrid beats the tuned harmonic 87T on plant-A CV; otherwise no such sentence.
+
+### 2026-11-12 10:55 - D-RAW2 Results: Raw-Current LSTM Final Model, Transfer, and Benchmark Tests
+
+- **Execution:**
+  - Trained single final raw model (`runs/20261112_raw_lstm_final/transformer_protection_lstm_best.pth`, seed 20261021, early stopped at epoch 15, best val AUC 0.9996).
+  - Plateau tuned thresholds: `ai_threshold = 0.9800`, `solo_threshold = 0.9950`, `dwell = 20`.
+  - Scored once on identical Plant-A OOD set ($n=299$: 149 faults, 150 healthy) and Plant-B zero-shot set ($n=1,289$, 1,254 detectable: 491 faults, 763 healthy).
+
+- **Transfer Paired Exact McNemar Tests (Raw Hybrid vs Deployed DWT Hybrid, Holm-Bonferroni over 4):**
+  - **Plant B Dependability** ($n=491$):
+    - DWT Hybrid: 92.67 % (455 / 491)
+    - Raw Hybrid: 93.48 % (459 / 491)
+    - Diff: **+0.81 pt** (Discordant: 1 DWT-only vs 5 Raw-only)
+    - $p_{\text{raw}} = 0.2188$, $p_{\text{Holm}} = 0.4375$ (**Not Statistically Significant**)
+  - **Plant B Security** ($n=763$):
+    - DWT Hybrid: 88.34 % (674 / 763)
+    - Raw Hybrid: 91.74 % (700 / 763)
+    - Diff: **+3.41 pt** (Discordant: 21 DWT-only vs 47 Raw-only)
+    - $p_{\text{raw}} = 2.19 \times 10^{-3}$, $p_{\text{Holm}} = 8.74 \times 10^{-3}$ (**Statistically Significant Improvement**)
+  - **OOD Dependability** ($n=149$):
+    - DWT Hybrid: 97.99 % (146 / 149)
+    - Raw Hybrid: 99.33 % (148 / 149)
+    - Diff: **+1.34 pt** (Discordant: 0 DWT-only vs 2 Raw-only)
+    - $p_{\text{raw}} = 0.5000$, $p_{\text{Holm}} = 0.5000$ (**Not Statistically Significant**)
+  - **OOD Security** ($n=150$):
+    - DWT Hybrid: 96.00 % (144 / 150)
+    - Raw Hybrid: 92.67 % (139 / 150)
+    - Diff: **-3.33 pt** (Discordant: 6 DWT-only vs 1 Raw-only)
+    - $p_{\text{raw}} = 0.1250$, $p_{\text{Holm}} = 0.3750$ (**Not Statistically Significant**)
+
+- **Plant-A CV Common Set Paired Exact McNemar Tests (Raw Hybrid vs Tuned Harmonic 87T, Holm-Bonferroni over 2):**
+  - **Dependability** ($n=3,717$ faults):
+    - Tuned Harmonic 87T: 92.79 % (3,449 / 3,717)
+    - Raw Hybrid: 95.05 % (3,533 / 3,717)
+    - Diff: **+2.26 pt** (Discordant: 71 Tuned87T-only vs 155 Raw-only)
+    - $p_{\text{raw}} = 2.35 \times 10^{-8}$, $p_{\text{Holm}} = 4.69 \times 10^{-8}$ (**Statistically Significant Improvement**)
+  - **Security** ($n=5,910$ healthy):
+    - Tuned Harmonic 87T: 98.93 % (5,847 / 5,910)
+    - Raw Hybrid: 98.71 % (5,834 / 5,910)
+    - Diff: **-0.22 pt** (Discordant: 74 Tuned87T-only vs 61 Raw-only)
+    - $p_{\text{raw}} = 0.3017$, $p_{\text{Holm}} = 0.3017$ (**Not Statistically Significant**)
+
+- **Hypotheses Verdicts:**
+  - **H-R1: CONFIRMED.** On the Plant-A CV common set, the raw hybrid is significantly more dependable (+2.26 pt, $p_{\text{Holm}} = 4.69 \times 10^{-8}$) and not significantly less secure ($p_{\text{Holm}} = 0.3017$) than the tuned harmonic 87T.
+  - **H-R2: REJECTED.** On Plant B, the raw hybrid exceeds the 3 pt interval on security (+3.41 pt) and is significantly different ($p_{\text{Holm}} = 8.74 \times 10^{-3}$), improving cross-plant transfer security.
+  - **H-R3: REJECTED.** On OOD, security delta is -3.33 pt, slightly exceeding the 3 pt interval (descriptive, not statistically significant).
+
+- **Decision Rules:**
+  - **Decision Rule 3 FIRED:** Raw significantly better than DWT on Plant B (Security: +3.41 pt, $p_{\text{Holm}} = 8.74 \times 10^{-3}$). Reported plainly; author decides the framing.
+  - **Decision Rule 4 FIRED:** H-R1 confirmed; one sentence that the raw hybrid beats the tuned harmonic 87T on Plant-A CV is included.
+
+
+
 
 
 

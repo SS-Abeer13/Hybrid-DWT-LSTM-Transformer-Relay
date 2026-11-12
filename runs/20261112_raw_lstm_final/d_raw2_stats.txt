@@ -1,0 +1,23 @@
+================================================================================
+D-RAW2 PRE-REGISTERED EVALUATION REPORT
+================================================================================
+
+1. TRANSFER PAIRED EXACT MCNEMAR TESTS (Raw Hybrid vs DWT Hybrid, Holm over 4):
+  Plant B Dependability    : DWT=92.67% (455/491), Raw=93.48% (459/491), Diff=+0.81 pt | Discordant: 1 vs 5 | p_raw=2.1875e-01, p_holm=4.3750e-01 (sig=False)
+  Plant B Security         : DWT=88.34% (674/763), Raw=91.74% (700/763), Diff=+3.41 pt | Discordant: 21 vs 47 | p_raw=2.1862e-03, p_holm=8.7450e-03 (sig=True)
+  OOD Dependability        : DWT=97.99% (146/149), Raw=99.33% (148/149), Diff=+1.34 pt | Discordant: 0 vs 2 | p_raw=5.0000e-01, p_holm=5.0000e-01 (sig=False)
+  OOD Security             : DWT=96.00% (144/150), Raw=92.67% (139/150), Diff=-3.33 pt | Discordant: 6 vs 1 | p_raw=1.2500e-01, p_holm=3.7500e-01 (sig=False)
+
+2. PLANT-A CV COMMON SET PAIRED EXACT MCNEMAR TESTS (Raw Hybrid vs Tuned Harmonic 87T, Holm over 2):
+  Plant-A CV Dependability vs Tuned Harmonic 87T: Tuned87T=92.79% (3449/3717), Raw=95.05% (3533/3717), Diff=+2.26 pt | Discordant: 71 vs 155 | p_raw=2.3472e-08, p_holm=4.6945e-08 (sig=True)
+  Plant-A CV Security vs Tuned Harmonic 87T    : Tuned87T=98.93% (5847/5910), Raw=98.71% (5834/5910), Diff=-0.22 pt | Discordant: 74 vs 61 | p_raw=3.0168e-01, p_holm=3.0168e-01 (sig=False)
+
+3. HYPOTHESES VERDICTS:
+  H-R1 (Raw vs Tuned Harmonic 87T on CV): CONFIRMED
+  H-R2 (Raw vs DWT on Plant B zero-shot):  REJECTED
+  H-R3 (Raw vs DWT on OOD):               REJECTED
+
+4. DECISION RULES:
+  Rule 3: Raw significantly better than DWT on plant B: report plainly; author decides the framing.
+  Decision Rule 4: One sentence that the raw hybrid beats the tuned harmonic 87T on plant-A CV is included.
+================================================================================

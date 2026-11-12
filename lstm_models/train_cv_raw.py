@@ -1,10 +1,11 @@
 """D-AR Step 2: Raw-current LSTM ablation ("is the DWT front-end needed?").
 
-Trains a 3-channel raw differential current LSTM across 3 seeds x 5 folds
-matching the exact architecture class, receptive field, decision timing,
-folds, seeds, and training routine of the deployed DWT-LSTM.
-Evaluates all four variants and performs exact McNemar significance testing
-against the deployed hybrid model with Holm-Bonferroni correction.
+Modes:
+  cv:    Grouped 5-fold CV across 3 seeds on Plant A (matching Phase 2).
+  final: Train once on Plant A (matching train_cv_v5 cmd_final), score once on
+         Plant A OOD and Plant B zero-shot, and run paired McNemar tests against
+         the DWT hybrid (Holm over 4) and against the tuned harmonic 87T on the
+         Plant A CV common set (Holm over 2). Pre-registered protocol D-RAW2.
 """
 from __future__ import annotations
 
@@ -25,31 +26,40 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lstm_models"))
+sys.path.insert(0, str(ROOT / "tools"))
 
+import relay87t  # noqa: E402
 import train_trace_split as T  # noqa: E402
 from coverage_report_v5 import group_of  # noqa: E402
-from features12 import plant_compensated_diff  # noqa: E402
+from features12 import plant_compensated_diff, trace_features  # noqa: E402
 from stress_dataset import load_traces  # noqa: E402
 from train_cv_v5 import MIN_FAULT_PU, VARIANTS, annotate, summarise, wilson  # noqa: E402
 from v3_checks import relaxed_ok_trace  # noqa: E402
 
-DEFAULT_FILES = [
+DEFAULT_FILES_A = [
     Path("datasets/StressDataset_v5_20261028_162333.mat"),
     Path("datasets/StressDataset_v5Only_20261028_232627.mat"),
     Path("datasets/StressDataset_v5Only_20261028_233305.mat"),
     Path("datasets/StressDataset_v5Only_20261028_234041.mat"),
     Path("datasets/StressDataset_v5Only_20261029_111722.mat"),
 ]
+DEFAULT_FILES_B = [
+    Path("datasets/StressDataset_PlantBv5_20261028_212041.mat"),
+    Path("datasets/StressDataset_PlantBv5Only_20261029_111005.mat"),
+    Path("datasets/StressDataset_PlantBv5Only_20261029_111251.mat"),
+]
+DEFAULT_OOD = Path("datasets/StressDataset_v5OOD_20261028_205712.mat")
+
 SEEDS = (20261021, 20261022, 20261023)
 SEQ_RAW = 63  # Raw window length: samples s-62 .. s (63 samples x 3 channels)
 
 
 def configure(args) -> None:
-    T.DWELL = args.dwell
+    T.DWELL = getattr(args, "dwell", 20)
     T.FEATURE_MODE = "plant"
     T.THRESHOLD_MODE = "plateau"
-    T.DEP_TOLERANCE = args.dep_tolerance
-    T.SEC_TOLERANCE = args.sec_tolerance
+    T.DEP_TOLERANCE = getattr(args, "dep_tolerance", 0.0)
+    T.SEC_TOLERANCE = getattr(args, "sec_tolerance", 1.0)
     T.category = group_of
 
 
@@ -111,9 +121,7 @@ def assert_timing_and_receptive_field(traces: list[dict]) -> None:
         n_wins = len(raw_wins)
         starts = np.arange(n_wins)
         ds = T.decision_sample(starts)
-        # Raw window end sample for start s: index in diff is (s + 1) + 63 - 1 = s + 63
         assert np.array_equal(ds, starts + 63), f"Decision sample mismatch: {ds} vs {starts + 63}"
-        # Assert against DWT feature window count
         dwt_starts = T.window_starts(n_wins + T.SEQ - 1, stride=1)
         assert np.array_equal(starts, dwt_starts), f"Window starts mismatch: {len(starts)} vs {len(dwt_starts)}"
     print("Assertion passed: raw window (63 samples x 3 channels) ends exactly at decision_sample(s).", flush=True)
@@ -291,8 +299,50 @@ def run_single_seed_cv(traces: list[dict], args, run_dir: Path, seed: int, devic
     return summary
 
 
+def holm_bonferroni(raw_p_values: list[float]) -> list[float]:
+    """Applies step-down Holm-Bonferroni correction."""
+    m = len(raw_p_values)
+    order = sorted(range(m), key=lambda i: raw_p_values[i])
+    adj_p = [0.0] * m
+    running_max = 0.0
+    for rank, idx in enumerate(order):
+        factor = m - rank
+        raw_p = raw_p_values[idx]
+        val = min(1.0, factor * raw_p)
+        running_max = max(running_max, val)
+        adj_p[idx] = running_max
+    return adj_p
+
+
+def mcnemar_paired(ref_correct: list[bool], raw_correct: list[bool], name: str) -> dict:
+    assert len(ref_correct) == len(raw_correct)
+    n = len(ref_correct)
+    a, b, c, d = 0, 0, 0, 0
+    for rf, rw in zip(ref_correct, raw_correct):
+        if rf and rw:
+            a += 1
+        elif rf and not rw:
+            b += 1
+        elif not rf and rw:
+            c += 1
+        else:
+            d += 1
+    n_disc = b + c
+    pval = 1.0 if n_disc == 0 else float(binomtest(min(b, c), n_disc, 0.5, alternative="two-sided").pvalue)
+    ref_pct = 100.0 * (a + b) / n if n else float("nan")
+    raw_pct = 100.0 * (a + c) / n if n else float("nan")
+    return {
+        "name": name, "n": n,
+        "ref_correct": a + b, "raw_correct": a + c,
+        "ref_pct": ref_pct, "raw_pct": raw_pct,
+        "diff_pt": raw_pct - ref_pct,
+        "both_correct": a, "ref_only_correct": b, "raw_only_correct": c, "both_incorrect": d,
+        "n_discordant": n_disc, "p_raw": pval
+    }
+
+
 def compute_mcnemar_stats(ref_dir: Path, raw_dir: Path, dar_cases_path: Path, out_path: Path) -> dict:
-    """Exact McNemar tests on paired (seed, fold, trace) test instances."""
+    """Exact McNemar tests on paired (seed, fold, trace) test instances for Step 2."""
     import pandas as pd
 
     ref_rows = []
@@ -327,59 +377,12 @@ def compute_mcnemar_stats(ref_dir: Path, raw_dir: Path, dar_cases_path: Path, ou
     missed_keys = set(zip(missed_df["seed"], missed_df["fold"], missed_df["trace"]))
     assert len(missed_keys) == 405
 
-    def mcnemar_test(keys_subset, name):
-        a, b, c, d = 0, 0, 0, 0
-        for k in keys_subset:
-            rf = ref_map[k]["correct"]
-            rw = raw_map[k]["correct"]
-            if rf and rw:
-                a += 1
-            elif rf and not rw:
-                b += 1
-            elif not rf and rw:
-                c += 1
-            else:
-                d += 1
-        n_discordant = b + c
-        if n_discordant == 0:
-            pval = 1.0
-        else:
-            pval = float(binomtest(min(b, c), n_discordant, 0.5, alternative="two-sided").pvalue)
-        ref_acc = 100.0 * (a + b) / len(keys_subset)
-        raw_acc = 100.0 * (a + c) / len(keys_subset)
-        diff = raw_acc - ref_acc
-        return {
-            "name": name,
-            "n": len(keys_subset),
-            "ref_correct": a + b,
-            "raw_correct": a + c,
-            "ref_pct": ref_acc,
-            "raw_pct": raw_acc,
-            "diff_pt": diff,
-            "both_correct": a,
-            "ref_only_correct": b,
-            "raw_only_correct": c,
-            "both_incorrect": d,
-            "n_discordant": n_discordant,
-            "p_raw": pval,
-        }
-
-    t1 = mcnemar_test(fault_keys, "Dependability")
-    t2 = mcnemar_test(healthy_keys, "Security")
-    t3 = mcnemar_test(missed_keys, "Sensitivity rescue rate")
+    t1 = mcnemar_paired([ref_map[k]["correct"] for k in fault_keys], [raw_map[k]["correct"] for k in fault_keys], "Dependability")
+    t2 = mcnemar_paired([ref_map[k]["correct"] for k in healthy_keys], [raw_map[k]["correct"] for k in healthy_keys], "Security")
+    t3 = mcnemar_paired([ref_map[k]["correct"] for k in missed_keys], [raw_map[k]["correct"] for k in missed_keys], "Sensitivity rescue rate")
 
     tests = [t1, t2, t3]
-    order = sorted(range(len(tests)), key=lambda i: tests[i]["p_raw"])
-    m = len(tests)
-    adj_p = [0.0] * m
-    running_max = 0.0
-    for rank, idx in enumerate(order):
-        factor = m - rank
-        raw_p = tests[idx]["p_raw"]
-        val = min(1.0, factor * raw_p)
-        running_max = max(running_max, val)
-        adj_p[idx] = running_max
-
+    adj_p = holm_bonferroni([t["p_raw"] for t in tests])
     for i, t in enumerate(tests):
         t["p_holm"] = adj_p[i]
         t["significant_05"] = bool(adj_p[i] < 0.05)
@@ -423,27 +426,61 @@ def compute_mcnemar_stats(ref_dir: Path, raw_dir: Path, dar_cases_path: Path, ou
     return res
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--root", type=Path, default=ROOT)
-    ap.add_argument("--files", nargs="*", type=Path, default=DEFAULT_FILES)
-    ap.add_argument("--ref-cache", type=Path, default=Path("runs/20261029_v5_cv5_seeds/traces_cache.npz"))
-    ap.add_argument("--ref-dir", type=Path, default=Path("runs/20261029_v5_cv5_seeds"))
-    ap.add_argument("--run-dir", type=Path, default=Path("runs/20261112_raw_lstm_cv"))
-    ap.add_argument("--dar-cases", type=Path, default=Path("runs/20261111_dar_ai_rescue/dar_cases.csv"))
-    ap.add_argument("--seeds", nargs="*", type=int, default=list(SEEDS))
-    ap.add_argument("--folds", type=int, default=5)
-    ap.add_argument("--epochs", type=int, default=25)
-    ap.add_argument("--patience", type=int, default=5)
-    ap.add_argument("--batch-size", type=int, default=256)
-    ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--train-stride", type=int, default=8)
-    ap.add_argument("--dwell", type=int, default=20)
-    ap.add_argument("--dep-tolerance", type=float, default=0.0)
-    ap.add_argument("--sec-tolerance", type=float, default=1.0)
-    ap.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
-    args = ap.parse_args()
+def load_raw_ood_traces(ood_file: Path) -> list[dict]:
+    """Load OOD traces, compute plant-compensated differential, and assign metadata."""
+    raw = load_traces(ood_file)
+    kept = [t for t in raw if relaxed_ok_trace(t)]
+    for t in kept:
+        t["plant"] = "A"
+        t["raw_diff"] = plant_compensated_diff(t["primary"], t["secondary"], plant="A").astype(np.float32)
+        t["features"] = trace_features(t["raw_diff"])
+        a87 = relay87t.analyse(t["primary"], t["secondary"], plant="A")
+        t["vote87"], t["highset"] = a87["vote"], a87["highset"]
+        if t.get("inceptionTime") is not None and not np.isnan(t["inceptionTime"]):
+            t["onset"] = int(round(t["inceptionTime"] * 1600))
+        else:
+            t["onset"] = -1
+        t["fault_pu"] = relay87t.fault_rise_pu(t["primary"], t["secondary"], t["onset"], plant="A") if t["onset"] >= 0 else float("nan")
+        t["category"] = T.category(t["scenarioName"])
+        t["undetectable"] = bool(t["should_trip"] and np.isfinite(t.get("fault_pu", np.nan)) and t["fault_pu"] < MIN_FAULT_PU)
+        del t["primary"], t["secondary"]
+    return kept
 
+
+def load_raw_plantb_traces(files: list[Path]) -> list[dict]:
+    """Load Plant B traces matching run_plant_b_generalization_v5 exactly."""
+    traces = []
+    unique = {}
+    for fp in files:
+        raw = load_traces(fp)
+        for t in raw:
+            if not relaxed_ok_trace(t):
+                continue
+            fp_hash = t["fingerprint"]
+            if fp_hash in unique:
+                continue
+            plant = "B"
+            t["plant"] = plant
+            t["raw_diff"] = plant_compensated_diff(t["primary"], t["secondary"], plant="B").astype(np.float32)
+            t["features"] = trace_features(t["raw_diff"])
+            if t.get("inceptionTime") is not None and not np.isnan(t["inceptionTime"]):
+                t["onset"] = int(round(t["inceptionTime"] * 1600))
+            else:
+                t["onset"] = -1
+            a87 = relay87t.analyse(t["primary"], t["secondary"], plant=plant)
+            t["vote87"], t["highset"] = a87["vote"], a87["highset"]
+            h87 = relay87t.analyse_harmonic(t["primary"], t["secondary"], plant=plant)
+            t["vote87_harm"], t["highset_harm"] = h87["vote"], h87["highset"]
+            t["fault_pu"] = relay87t.fault_rise_pu(t["primary"], t["secondary"], t["onset"], plant=plant) if t["onset"] >= 0 else float("nan")
+            t["category"] = T.category(t["scenarioName"])
+            t["undetectable"] = bool(t["should_trip"] and np.isfinite(t.get("fault_pu", np.nan)) and t["fault_pu"] < MIN_FAULT_PU)
+            del t["primary"], t["secondary"]
+            unique[fp_hash] = t
+            traces.append(t)
+    return traces
+
+
+def cmd_cv(args) -> None:
     run = args.run_dir if args.run_dir.is_absolute() else ROOT / args.run_dir
     run.mkdir(parents=True, exist_ok=True)
     configure(args)
@@ -477,7 +514,6 @@ def main() -> None:
         for v in VARIANTS:
             combined_rows[v].extend(res["all_rows"][v])
 
-    # Summary
     L = [f"Raw-Current LSTM {args.folds}-Fold CV across {len(args.seeds)} seed(s) ({args.seeds}); total {len(all_fold_summ)} fold-models", "=" * 100, ""]
     L.append("Pooled headline metrics over all seeds and folds:")
     L.append(f"{'variant':26s} {'dep %':>7s} {'sec %':>7s} {'missed':>6s} {'false':>5s} {'pre':>4s} {'med ms':>7s} {'p90':>6s} {'max':>6s} {'<=1cyc':>6s} {'<=2cyc':>6s} | undetectable tripped")
@@ -503,7 +539,6 @@ def main() -> None:
     }, indent=2, default=float), encoding="utf-8")
     print("\n" + "\n".join(L), flush=True)
 
-    # Statistical significance testing
     dar_cases = args.dar_cases if args.dar_cases.is_absolute() else ROOT / args.dar_cases
     ref_dir = args.ref_dir if args.ref_dir.is_absolute() else ROOT / args.ref_dir
     mcnemar_out = run / "raw_lstm_mcnemar_stats.json"
@@ -517,6 +552,357 @@ def main() -> None:
     print(f"\nH-AR9 Verdict: {stats_res['h_ar9']['verdict']}")
     print(f"Decision Text: {stats_res['decision']['text']}")
     print("=" * 80 + "\n")
+
+
+def cmd_final(args) -> None:
+    """Mirrors train_cv_v5.py cmd_final: trains raw model on Plant A once, scores OOD and Plant B, runs McNemar tests."""
+    from ood_labels_v5 import ood_block_labels
+
+    run = args.run_dir if args.run_dir.is_absolute() else ROOT / args.run_dir
+    run.mkdir(parents=True, exist_ok=True)
+    configure(args)
+
+    device = torch.device(args.device)
+    print(f"Using device: {device}", flush=True)
+
+    # 1. Load Plant A data from raw cache
+    raw_cache_cv = Path("runs/20261112_raw_lstm_cv/raw_cache.npz")
+    if raw_cache_cv.is_file():
+        traces = list(np.load(raw_cache_cv, allow_pickle=True)["traces"])
+    else:
+        ref_cache_path = args.ref_cache if args.ref_cache.is_absolute() else ROOT / args.ref_cache
+        traces = build_raw_cache(args.root, args.files, ref_cache_path, run / "raw_cache_main.npz")
+
+    trainable = [i for i in range(len(traces)) if not traces[i]["undetectable"]]
+    names = np.array([traces[i]["scenarioName"] for i in trainable])
+    strat = names.copy()
+    for c, n in zip(*np.unique(strat, return_counts=True)):
+        if n < 4:
+            strat[strat == c] = "_small"
+    tr, va = train_test_split(np.array(trainable), test_size=0.15, stratify=strat, random_state=args.seed)
+    T.set_seed(args.seed)
+
+    model_path = run / "transformer_protection_lstm_best.pth"
+    if model_path.is_file() and (run / "decision_threshold.txt").is_file():
+        print(f"Loading trained final model from {model_path}...", flush=True)
+        ck = torch.load(model_path, map_location=device, weights_only=False)
+        cfg = ck["config"]
+        model = T.TransformerProtectionLSTM(3, 64, 2, cfg["dropout"], False).to(device)
+        model.load_state_dict(ck["model_state_dict"])
+        model.eval()
+        ai_thr = float((run / "decision_threshold.txt").read_text().split()[0])
+        solo_str = (run / "decision_solo_threshold.txt").read_text().split()[0]
+        solo_thr = float(solo_str) if solo_str != "off" else None
+        settings = {
+            "Hybrid + AI-alone path": {"ai_threshold": ai_thr, "solo_threshold": solo_thr},
+            "Proposed": {"ai_threshold": ai_thr, "solo_threshold": solo_thr},
+            "Hybrid (87T gate)": {"ai_threshold": ai_thr, "solo_threshold": None},
+            "LSTM alone": {"ai_threshold": ai_thr, "solo_threshold": None},
+            "87T alone": {"ai_threshold": 0.5, "solo_threshold": None},
+        }
+        hs = settings["Hybrid + AI-alone path"]
+        hist = []
+    else:
+        print(f"Training Raw Final Model (seed={args.seed}, budget: {args.epochs} ep, patience {args.patience}, stride {args.train_stride})...", flush=True)
+        model, cfg, hist = train_raw(traces, {"train": sorted(tr.tolist()), "val": sorted(va.tolist())}, args, device, seed_k=args.seed)
+        torch.save({"model_state_dict": model.cpu().state_dict(), "config": cfg}, run / "transformer_protection_lstm_best.pth")
+        model.to(device).eval()
+
+        # 2. Tune thresholds on validation split
+        probs_va = {i: stream_probs_raw(model, traces[i]["raw_diff"], device) for i in sorted(va.tolist())}
+        settings = {}
+        for v in VARIANTS:
+            thr, solo = tune_variant(traces, sorted(va.tolist()), probs_va, v)
+            settings[v] = {"ai_threshold": thr, "solo_threshold": solo}
+
+        hs = settings["Hybrid + AI-alone path"]
+        (run / "decision_threshold.txt").write_text(f"{hs['ai_threshold']:.4f}\n", encoding="utf-8")
+        (run / "decision_solo_threshold.txt").write_text(f"{hs['solo_threshold']:.4f}\n" if hs["solo_threshold"] is not None else "off\n", encoding="utf-8")
+        (run / "decision_dwell.txt").write_text(f"{args.dwell}\n", encoding="utf-8")
+        print(f"Final Raw Model trained ({len(tr)} train / {len(va)} val traces, {len(hist)} epochs). Thresholds: {hs}", flush=True)
+
+    # 3. Score OOD set
+    print("\nScoring OOD set with raw model...", flush=True)
+    ood_traces = load_raw_ood_traces(args.ood if args.ood.is_absolute() else ROOT / args.ood)
+    np.savez_compressed(run / "traces_cache_ood.npz", traces=np.array(ood_traces, dtype=object))
+    oprobs = {i: stream_probs_raw(model, t["raw_diff"], device) for i, t in enumerate(ood_traces)}
+
+    blocks = ood_block_labels("A")
+    out_ood = {"settings": settings, "n_train": len(tr), "n_val": len(va), "epochs": len(hist), "ood": {}}
+    ood_raw_rows = {}
+    L_ood = [f"FINAL Raw-Current LSTM ({run.name}): trained on {len(tr)} traces, thresholds tuned on {len(va)} val traces; OOD scored ONCE", ""]
+    for v in VARIANTS:
+        rows = rows_for(ood_traces, list(range(len(ood_traces))), oprobs, v, settings[v]["ai_threshold"], settings[v]["solo_threshold"])
+        annotate(rows, ood_traces)
+        sm = summarise(rows)
+        ood_raw_rows[v] = rows
+        out_ood["ood"][v] = {"overall": sm, "blocks": {}}
+        L_ood.append(f"[{v}] OOD overall: dep {sm['dependability_pct']:.1f}% ({sm['n_fault']} faults), sec {sm['security_pct']:.1f}% ({sm['n_healthy']} healthy), missed {sm['missed']}, false {sm['false_trips']}")
+        for b, label in blocks.items():
+            ids = [i for i, t in enumerate(ood_traces) if int(t.get("oodBlock", 0)) == b]
+            rb = [r for r in rows if r["trace"] in set(ids)]
+            sb = summarise(rb)
+            out_ood["ood"][v]["blocks"][b] = sb
+            if v == "Hybrid + AI-alone path":
+                L_ood.append(f"    block {b} {label:52s} dep {sb['dependability_pct'] or float('nan'):5.1f}% sec {sb['security_pct'] or float('nan'):5.1f}% missed {sb['missed']} false {sb['false_trips']}")
+
+    (run / "report_ood.json").write_text(json.dumps(out_ood, default=float, indent=1), encoding="utf-8")
+    (run / "report_ood.txt").write_text("\n".join(L_ood), encoding="utf-8")
+    print("\n".join(L_ood), flush=True)
+
+    # 4. Score Plant B Zero-Shot set
+    print("\nScoring Plant B Zero-Shot set with raw model...", flush=True)
+    plantb_files = [args.root / f if not f.is_absolute() else f for f in args.plant_b_files]
+    pb_traces = load_raw_plantb_traces(plantb_files)
+    np.savez_compressed(run / "traces_cache_plantb.npz", traces=np.array(pb_traces, dtype=object))
+    pb_probs = {i: stream_probs_raw(model, t["raw_diff"], device) for i, t in enumerate(pb_traces)}
+
+    out_pb = {}
+    pb_raw_rows = {}
+    L_pb = [f"Plant B Zero-Shot with Raw-Current LSTM ({run.name}): thresholds {hs}", ""]
+    for v in ("Proposed", "Harmonic 87T", "87T alone", "LSTM alone"):
+        if v == "Harmonic 87T":
+            rows = []
+            for i, t in enumerate(pb_traces):
+                trip_at = -1
+                if t.get("highset_harm") is not None and t["highset_harm"].any():
+                    trip_at = int(np.argmax(t["highset_harm"]))
+                if trip_at < 0 and t.get("vote87_harm") is not None and t["vote87_harm"].any():
+                    trip_at = int(np.argmax(t["vote87_harm"]))
+                tripped = trip_at >= 0
+                early = bool(t["should_trip"] and tripped and trip_at < t["onset"])
+                rows.append({
+                    "trace": i, "scenario": t["scenarioName"], "category": t["category"], "should_trip": int(t["should_trip"]),
+                    "tripped": tripped, "trip_sample": trip_at, "onset_sample": int(t["onset"]),
+                    "operate_ms": (trip_at - t["onset"]) / 1600.0 * 1e3 if (t["should_trip"] and tripped and not early) else None,
+                    "tripped_before_fault": early,
+                    "correct": bool((t["should_trip"] and tripped and not early) or (not t["should_trip"] and not tripped)),
+                    "variant": v
+                })
+        else:
+            v_equiv = "Hybrid + AI-alone path" if v == "Proposed" else v
+            rows = rows_for(pb_traces, list(range(len(pb_traces))), pb_probs, v_equiv, settings[v_equiv]["ai_threshold"], settings[v_equiv]["solo_threshold"])
+        annotate(rows, pb_traces)
+        sm = summarise(rows)
+        pb_raw_rows[v] = rows
+        res_summary = {k: val for k, val in sm.items() if k != "rows"}
+        res_summary["variant"] = v
+        res_summary["missed_trips"] = sm["missed"]
+        res_summary["dependability_ci95"] = list(wilson(sm["n_fault"] - sm["missed"], sm["n_fault"]))
+        res_summary["security_ci95"] = list(wilson(sm["n_healthy"] - sm["false_trips"], sm["n_healthy"]))
+        out_pb[v] = res_summary
+        L_pb.append(f"[{v:12s}] Plant B: dep {sm['dependability_pct']:.2f}% [{res_summary['dependability_ci95'][0]:.1f}, {res_summary['dependability_ci95'][1]:.1f}]% | "
+                    f"sec {sm['security_pct']:.2f}% [{res_summary['security_ci95'][0]:.1f}, {res_summary['security_ci95'][1]:.1f}]% | "
+                    f"missed {sm['missed']} / {sm['n_fault']}, false {sm['false_trips']} / {sm['n_healthy']}")
+
+    (run / "zero_shot_summary.json").write_text(json.dumps(out_pb, default=float, indent=1), encoding="utf-8")
+    (run / "zero_shot_summary.txt").write_text("\n".join(L_pb), encoding="utf-8")
+    print("\n".join(L_pb), flush=True)
+
+    # 5. DWT reference per-trace decisions for OOD and Plant B
+    print("\nComputing DWT reference decisions on identical OOD and Plant B traces...", flush=True)
+    dwt_final_dir = args.dwt_final_dir if args.dwt_final_dir.is_absolute() else ROOT / args.dwt_final_dir
+    dwt_ck = torch.load(dwt_final_dir / "transformer_protection_lstm_best.pth", map_location=device, weights_only=False)
+    dwt_model = T.TransformerProtectionLSTM(12, 64, 2, dwt_ck["config"]["dropout"], False).to(device)
+    dwt_model.load_state_dict(dwt_ck["model_state_dict"])
+    dwt_model.eval()
+
+    dwt_ai_thr = float((dwt_final_dir / "decision_threshold.txt").read_text().split()[0])
+    dwt_solo_thr = float((dwt_final_dir / "decision_solo_threshold.txt").read_text().split()[0])
+
+    dwt_ood_probs = {i: T.stream_probs(dwt_model, t["features"], device) for i, t in enumerate(ood_traces)}
+    dwt_ood_rows = rows_for(ood_traces, list(range(len(ood_traces))), dwt_ood_probs, "Hybrid + AI-alone path", dwt_ai_thr, dwt_solo_thr)
+    annotate(dwt_ood_rows, ood_traces)
+
+    dwt_pb_probs = {i: T.stream_probs(dwt_model, t["features"], device) for i, t in enumerate(pb_traces)}
+    dwt_pb_rows = rows_for(pb_traces, list(range(len(pb_traces))), dwt_pb_probs, "Hybrid + AI-alone path", dwt_ai_thr, dwt_solo_thr)
+    annotate(dwt_pb_rows, pb_traces)
+
+    # 6. Paired exact McNemar tests on OOD and Plant B (Holm over 4)
+    # Plant B (exclude undetectable)
+    pb_det_idx = [i for i, t in enumerate(pb_traces) if not t["undetectable"]]
+    pb_fault_idx = [i for i in pb_det_idx if pb_traces[i]["should_trip"]]
+    pb_healthy_idx = [i for i in pb_det_idx if not pb_traces[i]["should_trip"]]
+
+    t_pb_dep = mcnemar_paired([dwt_pb_rows[i]["correct"] for i in pb_fault_idx], [pb_raw_rows["Proposed"][i]["correct"] for i in pb_fault_idx], "Plant B Dependability")
+    t_pb_sec = mcnemar_paired([dwt_pb_rows[i]["correct"] for i in pb_healthy_idx], [pb_raw_rows["Proposed"][i]["correct"] for i in pb_healthy_idx], "Plant B Security")
+
+    # OOD
+    ood_det_idx = [i for i, t in enumerate(ood_traces) if not t["undetectable"]]
+    ood_fault_idx = [i for i in ood_det_idx if ood_traces[i]["should_trip"]]
+    ood_healthy_idx = [i for i in ood_det_idx if not ood_traces[i]["should_trip"]]
+
+    t_ood_dep = mcnemar_paired([dwt_ood_rows[i]["correct"] for i in ood_fault_idx], [ood_raw_rows["Hybrid + AI-alone path"][i]["correct"] for i in ood_fault_idx], "OOD Dependability")
+    t_ood_sec = mcnemar_paired([dwt_ood_rows[i]["correct"] for i in ood_healthy_idx], [ood_raw_rows["Hybrid + AI-alone path"][i]["correct"] for i in ood_healthy_idx], "OOD Security")
+
+    transfer_tests = [t_pb_dep, t_pb_sec, t_ood_dep, t_ood_sec]
+    transfer_adj_p = holm_bonferroni([t["p_raw"] for t in transfer_tests])
+    for i, t in enumerate(transfer_tests):
+        t["p_holm"] = transfer_adj_p[i]
+        t["significant_05"] = bool(transfer_adj_p[i] < 0.05)
+
+    # 7. Plant-A CV common set: Raw hybrid vs Tuned Harmonic 87T (extended grid, Holm over 2)
+    tuned_ext_path = args.tuned_ext if args.tuned_ext.is_absolute() else ROOT / args.tuned_ext
+    tuned_rows = json.loads(tuned_ext_path.read_text(encoding="utf-8"))["tuned"]
+    tuned_map = {tuple(r["key"]): r for r in tuned_rows}
+
+    # Load raw CV rows from args.cv_run_dir
+    cv_dir = args.cv_run_dir if args.cv_run_dir.is_absolute() else ROOT / args.cv_run_dir
+    raw_cv_rows = []
+    for s in SEEDS:
+        for k in range(1, 6):
+            res_cv = json.loads((cv_dir / f"seed_{s}" / f"fold{k}" / "result.json").read_text(encoding="utf-8"))
+            raw_cv_rows.extend(res_cv["rows"]["Hybrid + AI-alone path"])
+
+    raw_cv_map = {(r["seed"], r["fold"], r["trace"]): r for r in raw_cv_rows}
+    common_keys = sorted(set(raw_cv_map.keys()) & set(tuned_map.keys()))
+    head_common = [k for k in common_keys if not raw_cv_map[k].get("undetectable") and not tuned_map[k].get("undetectable")]
+    common_faults = [k for k in head_common if raw_cv_map[k]["should_trip"]]
+    common_healthy = [k for k in head_common if not raw_cv_map[k]["should_trip"]]
+
+    t_cv_harm_dep = mcnemar_paired([tuned_map[k]["correct"] for k in common_faults], [raw_cv_map[k]["correct"] for k in common_faults], "Plant-A CV Dependability vs Tuned Harmonic 87T")
+    t_cv_harm_sec = mcnemar_paired([tuned_map[k]["correct"] for k in common_healthy], [raw_cv_map[k]["correct"] for k in common_healthy], "Plant-A CV Security vs Tuned Harmonic 87T")
+
+    harm_tests = [t_cv_harm_dep, t_cv_harm_sec]
+    harm_adj_p = holm_bonferroni([t["p_raw"] for t in harm_tests])
+    for i, t in enumerate(harm_tests):
+        t["p_holm"] = harm_adj_p[i]
+        t["significant_05"] = bool(harm_adj_p[i] < 0.05)
+
+    # 8. Evaluate Hypotheses H-R1, H-R2, H-R3
+    h_r1_confirmed = bool(t_cv_harm_dep["diff_pt"] > 0 and t_cv_harm_dep["p_holm"] < 0.05 and (t_cv_harm_sec["diff_pt"] >= 0 or t_cv_harm_sec["p_holm"] >= 0.05))
+    h_r1_verdict = "CONFIRMED" if h_r1_confirmed else "REJECTED"
+
+    h_r2_within_3pt = bool(abs(t_pb_dep["diff_pt"]) <= 3.0 and abs(t_pb_sec["diff_pt"]) <= 3.0)
+    h_r2_not_sig = bool(t_pb_dep["p_holm"] >= 0.05 and t_pb_sec["p_holm"] >= 0.05)
+    h_r2_verdict = "CONFIRMED" if (h_r2_within_3pt and h_r2_not_sig) else ("PARTLY CONFIRMED" if h_r2_not_sig else "REJECTED")
+
+    h_r3_within_3pt = bool(abs(t_ood_dep["diff_pt"]) <= 3.0 and abs(t_ood_sec["diff_pt"]) <= 3.0)
+    h_r3_verdict = "CONFIRMED" if h_r3_within_3pt else "REJECTED"
+
+    # 9. Evaluate Decision Rules
+    # Rule 1: Raw not significantly worse than DWT on plant B (either metric)
+    # Rule 2: Raw significantly worse than DWT on plant B (either metric)
+    # Rule 3: Raw significantly better than DWT on plant B (either metric)
+    raw_worse_pb = (t_pb_dep["diff_pt"] < 0 and t_pb_dep["p_holm"] < 0.05) or (t_pb_sec["diff_pt"] < 0 and t_pb_sec["p_holm"] < 0.05)
+    raw_better_pb = (t_pb_dep["diff_pt"] > 0 and t_pb_dep["p_holm"] < 0.05) or (t_pb_sec["diff_pt"] > 0 and t_pb_sec["p_holm"] < 0.05)
+
+    if raw_better_pb:
+        rule_num = 3
+        rule_text = "Rule 3: Raw significantly better than DWT on plant B: report plainly; author decides the framing."
+    elif raw_worse_pb:
+        rule_num = 2
+        rule_text = "Rule 2: Raw significantly worse than DWT on plant B: the paper reports 'raw wins in distribution, DWT transfers better', with the measured numbers."
+    else:
+        rule_num = 1
+        rule_text = "Rule 1: Raw not significantly worse than DWT on plant B (either metric): the paper presents the raw-current LSTM as the stronger variant in the ablation, and the abstract states the DWT front-end is not needed on this bench. The closed-loop / ONNX model stays the DWT-LSTM; that is stated as a limitation."
+
+    sentence_h_r1 = "One sentence that the raw hybrid beats the tuned harmonic 87T on plant-A CV is included." if h_r1_confirmed else "No such sentence included."
+
+    d_raw2_summary = {
+        "transfer_tests_holm4": {t["name"]: t for t in transfer_tests},
+        "harm_tests_holm2": {t["name"]: t for t in harm_tests},
+        "hypotheses": {
+            "H-R1": {
+                "statement": "on the plant-A CV common set, the raw hybrid is significantly more dependable than the tuned harmonic 87T and not significantly less secure",
+                "verdict": h_r1_verdict,
+                "dep_diff_pt": t_cv_harm_dep["diff_pt"], "dep_p_holm": t_cv_harm_dep["p_holm"],
+                "sec_diff_pt": t_cv_harm_sec["diff_pt"], "sec_p_holm": t_cv_harm_sec["p_holm"],
+            },
+            "H-R2": {
+                "statement": "on plant B, the raw hybrid is within 3 pt of the DWT hybrid on both metrics and not significantly different",
+                "verdict": h_r2_verdict,
+                "within_3pt": h_r2_within_3pt, "not_significant": h_r2_not_sig,
+                "dep_diff_pt": t_pb_dep["diff_pt"], "dep_p_holm": t_pb_dep["p_holm"],
+                "sec_diff_pt": t_pb_sec["diff_pt"], "sec_p_holm": t_pb_sec["p_holm"],
+            },
+            "H-R3": {
+                "statement": "on OOD, the raw hybrid is within 3 pt of the DWT hybrid on both metrics (descriptive)",
+                "verdict": h_r3_verdict,
+                "within_3pt": h_r3_within_3pt,
+                "dep_diff_pt": t_ood_dep["diff_pt"], "sec_diff_pt": t_ood_sec["diff_pt"],
+            }
+        },
+        "decision": {
+            "rule": rule_num,
+            "text": rule_text,
+            "h_r1_rule": sentence_h_r1
+        }
+    }
+
+    (run / "d_raw2_stats.json").write_text(json.dumps(d_raw2_summary, indent=2, default=float), encoding="utf-8")
+
+    L_rep = [
+        "=" * 80,
+        "D-RAW2 PRE-REGISTERED EVALUATION REPORT",
+        "=" * 80,
+        "",
+        "1. TRANSFER PAIRED EXACT MCNEMAR TESTS (Raw Hybrid vs DWT Hybrid, Holm over 4):",
+    ]
+    for t in transfer_tests:
+        L_rep.append(f"  {t['name']:25s}: DWT={t['ref_pct']:.2f}% ({t['ref_correct']}/{t['n']}), Raw={t['raw_pct']:.2f}% ({t['raw_correct']}/{t['n']}), "
+                     f"Diff={t['diff_pt']:+.2f} pt | Discordant: {t['ref_only_correct']} vs {t['raw_only_correct']} | p_raw={t['p_raw']:.4e}, p_holm={t['p_holm']:.4e} (sig={t['significant_05']})")
+
+    L_rep += [
+        "",
+        "2. PLANT-A CV COMMON SET PAIRED EXACT MCNEMAR TESTS (Raw Hybrid vs Tuned Harmonic 87T, Holm over 2):",
+    ]
+    for t in harm_tests:
+        L_rep.append(f"  {t['name']:45s}: Tuned87T={t['ref_pct']:.2f}% ({t['ref_correct']}/{t['n']}), Raw={t['raw_pct']:.2f}% ({t['raw_correct']}/{t['n']}), "
+                     f"Diff={t['diff_pt']:+.2f} pt | Discordant: {t['ref_only_correct']} vs {t['raw_only_correct']} | p_raw={t['p_raw']:.4e}, p_holm={t['p_holm']:.4e} (sig={t['significant_05']})")
+
+    L_rep += [
+        "",
+        "3. HYPOTHESES VERDICTS:",
+        f"  H-R1 (Raw vs Tuned Harmonic 87T on CV): {h_r1_verdict}",
+        f"  H-R2 (Raw vs DWT on Plant B zero-shot):  {h_r2_verdict}",
+        f"  H-R3 (Raw vs DWT on OOD):               {h_r3_verdict}",
+        "",
+        "4. DECISION RULES:",
+        f"  {rule_text}",
+        f"  Decision Rule 4: {sentence_h_r1}",
+        "=" * 80
+    ]
+    rep_text = "\n".join(L_rep)
+    (run / "d_raw2_stats.txt").write_text(rep_text, encoding="utf-8")
+    print("\n" + rep_text + "\n", flush=True)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("mode", nargs="?", default="cv", choices=["cv", "final"])
+    ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--files", nargs="*", type=Path, default=DEFAULT_FILES_A)
+    ap.add_argument("--plant-b-files", nargs="*", type=Path, default=DEFAULT_FILES_B)
+    ap.add_argument("--ood", type=Path, default=DEFAULT_OOD)
+    ap.add_argument("--ref-cache", type=Path, default=Path("runs/20261029_v5_cv5_seeds/traces_cache.npz"))
+    ap.add_argument("--ref-dir", type=Path, default=Path("runs/20261029_v5_cv5_seeds"))
+    ap.add_argument("--run-dir", type=Path, default=None)
+    ap.add_argument("--cv-run-dir", type=Path, default=Path("runs/20261112_raw_lstm_cv"))
+    ap.add_argument("--dwt-final-dir", type=Path, default=Path("runs/20261029_v5_final"))
+    ap.add_argument("--tuned-ext", type=Path, default=Path("runs/20261101_v5_benchmark_fair/n6c_tuned_rows_ext.json"))
+    ap.add_argument("--dar-cases", type=Path, default=Path("runs/20261111_dar_ai_rescue/dar_cases.csv"))
+    ap.add_argument("--seeds", nargs="*", type=int, default=list(SEEDS))
+    ap.add_argument("--seed", type=int, default=20261021)
+    ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--epochs", type=int, default=25)
+    ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--batch-size", type=int, default=256)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--train-stride", type=int, default=8)
+    ap.add_argument("--dwell", type=int, default=20)
+    ap.add_argument("--dep-tolerance", type=float, default=0.0)
+    ap.add_argument("--sec-tolerance", type=float, default=1.0)
+    ap.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
+    args = ap.parse_args()
+
+    if args.run_dir is None:
+        args.run_dir = Path("runs/20261112_raw_lstm_final") if args.mode == "final" else Path("runs/20261112_raw_lstm_cv")
+
+    if args.mode == "cv":
+        cmd_cv(args)
+    elif args.mode == "final":
+        cmd_final(args)
 
 
 if __name__ == "__main__":

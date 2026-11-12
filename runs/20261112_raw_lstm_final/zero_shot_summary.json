@@ -1,0 +1,838 @@
+{
+ "Proposed": {
+  "n_fault": 491,
+  "n_healthy": 763,
+  "dependability_pct": 93.48268839103869,
+  "security_pct": 91.74311926605505,
+  "missed": 32,
+  "false_trips": 63,
+  "pre_fault_trips": 0,
+  "operate": {
+   "n": 459,
+   "median_ms": 14.375,
+   "p90_ms": 19.375,
+   "max_ms": 39.375,
+   "within_1_cycle_pct": 93.4640522875817,
+   "within_2_cycles_pct": 100.0
+  },
+  "undetectable": {
+   "n": 32,
+   "tripped_pct": 0.0
+  },
+  "by_category": {
+   "Evolving": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 13.75
+   },
+   "External CT-sat": {
+    "n": 99,
+    "correct": 57,
+    "correct_pct": 57.57575757575758,
+    "ci95": [
+     47.73648481449719,
+     66.84905255559431
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External HiZ": {
+    "n": 24,
+    "correct": 24,
+    "correct_pct": 100.0,
+    "ci95": [
+     86.20194241710247,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External in inrush": {
+    "n": 39,
+    "correct": 36,
+    "correct_pct": 92.3076923076923,
+    "ci95": [
+     79.67862687194473,
+     97.34930859265043
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External solid": {
+    "n": 175,
+    "correct": 157,
+    "correct_pct": 89.71428571428571,
+    "ci95": [
+     84.32806096763834,
+     93.3943481362838
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Fault in inrush": {
+    "n": 47,
+    "correct": 47,
+    "correct_pct": 100.0,
+    "ci95": [
+     92.44398288016113,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 15.625
+   },
+   "Inrush loaded": {
+    "n": 77,
+    "correct": 77,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.24799113327794,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Inrush no-load": {
+    "n": 79,
+    "correct": 79,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.36271631644004,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Internal CT-sat": {
+    "n": 44,
+    "correct": 44,
+    "correct_pct": 100.0,
+    "ci95": [
+     91.97016822179859,
+     99.99999999999999
+    ],
+    "should_trip": true,
+    "median_ms": 15.625
+   },
+   "Internal HV-side": {
+    "n": 77,
+    "correct": 77,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.24799113327794,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 2.5
+   },
+   "Internal HiZ": {
+    "n": 63,
+    "correct": 31,
+    "correct_pct": 49.20634920634921,
+    "ci95": [
+     37.26660281435346,
+     61.23732288461243
+    ],
+    "should_trip": true,
+    "median_ms": 18.125
+   },
+   "Internal LV solid": {
+    "n": 196,
+    "correct": 196,
+    "correct_pct": 100.0,
+    "ci95": [
+     98.07767752059631,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 15.0
+   },
+   "Normal": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Over-excitation": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Recovery inrush": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "SOTF": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 11.875
+   }
+  },
+  "variant": "Proposed",
+  "missed_trips": 32,
+  "dependability_ci95": [
+   90.94425981236847,
+   95.34597932678231
+  ],
+  "security_ci95": [
+   89.57476868895297,
+   93.49323388159095
+  ]
+ },
+ "Harmonic 87T": {
+  "n_fault": 491,
+  "n_healthy": 763,
+  "dependability_pct": 94.09368635437882,
+  "security_pct": 98.95150720838795,
+  "missed": 29,
+  "false_trips": 8,
+  "pre_fault_trips": 0,
+  "operate": {
+   "n": 462,
+   "median_ms": 14.375,
+   "p90_ms": 18.125,
+   "max_ms": 80.0,
+   "within_1_cycle_pct": 96.53679653679653,
+   "within_2_cycles_pct": 98.7012987012987
+  },
+  "undetectable": {
+   "n": 32,
+   "tripped_pct": 0.0
+  },
+  "by_category": {
+   "Evolving": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 15.3125
+   },
+   "External CT-sat": {
+    "n": 99,
+    "correct": 95,
+    "correct_pct": 95.95959595959596,
+    "ci95": [
+     90.0678316760222,
+     98.41776170253279
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External HiZ": {
+    "n": 24,
+    "correct": 24,
+    "correct_pct": 100.0,
+    "ci95": [
+     86.20194241710247,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External in inrush": {
+    "n": 39,
+    "correct": 36,
+    "correct_pct": 92.3076923076923,
+    "ci95": [
+     79.67862687194473,
+     97.34930859265043
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External solid": {
+    "n": 175,
+    "correct": 175,
+    "correct_pct": 100.0,
+    "ci95": [
+     97.85195390781564,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Fault in inrush": {
+    "n": 47,
+    "correct": 47,
+    "correct_pct": 100.0,
+    "ci95": [
+     92.44398288016113,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 13.125
+   },
+   "Inrush loaded": {
+    "n": 77,
+    "correct": 77,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.24799113327794,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Inrush no-load": {
+    "n": 79,
+    "correct": 79,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.36271631644004,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Internal CT-sat": {
+    "n": 44,
+    "correct": 44,
+    "correct_pct": 100.0,
+    "ci95": [
+     91.97016822179859,
+     99.99999999999999
+    ],
+    "should_trip": true,
+    "median_ms": 13.4375
+   },
+   "Internal HV-side": {
+    "n": 77,
+    "correct": 77,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.24799113327794,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 2.5
+   },
+   "Internal HiZ": {
+    "n": 63,
+    "correct": 34,
+    "correct_pct": 53.96825396825397,
+    "ci95": [
+     41.78903692159612,
+     65.6913345835743
+    ],
+    "should_trip": true,
+    "median_ms": 17.1875
+   },
+   "Internal LV solid": {
+    "n": 196,
+    "correct": 196,
+    "correct_pct": 100.0,
+    "ci95": [
+     98.07767752059631,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 15.9375
+   },
+   "Normal": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Over-excitation": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Recovery inrush": {
+    "n": 32,
+    "correct": 31,
+    "correct_pct": 96.875,
+    "ci95": [
+     84.25539219962727,
+     99.44622826374491
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "SOTF": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 11.875
+   }
+  },
+  "variant": "Harmonic 87T",
+  "missed_trips": 29,
+  "dependability_ci95": [
+   91.64623696475671,
+   95.85651138946412
+  ],
+  "security_ci95": [
+   97.94477450400103,
+   99.46778110070274
+  ]
+ },
+ "87T alone": {
+  "n_fault": 491,
+  "n_healthy": 763,
+  "dependability_pct": 84.5213849287169,
+  "security_pct": 61.9921363040629,
+  "missed": 29,
+  "false_trips": 290,
+  "pre_fault_trips": 47,
+  "operate": {
+   "n": 415,
+   "median_ms": 1.25,
+   "p90_ms": 3.125,
+   "max_ms": 17.5,
+   "within_1_cycle_pct": 100.0,
+   "within_2_cycles_pct": 100.0
+  },
+  "undetectable": {
+   "n": 32,
+   "tripped_pct": 0.0
+  },
+  "by_category": {
+   "Evolving": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 1.25
+   },
+   "External CT-sat": {
+    "n": 99,
+    "correct": 86,
+    "correct_pct": 86.86868686868686,
+    "ci95": [
+     78.82011546038707,
+     92.16283307405814
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External HiZ": {
+    "n": 24,
+    "correct": 24,
+    "correct_pct": 100.0,
+    "ci95": [
+     86.20194241710247,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External in inrush": {
+    "n": 39,
+    "correct": 0,
+    "correct_pct": 0.0,
+    "ci95": [
+     0.0,
+     8.966985360023902
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External solid": {
+    "n": 175,
+    "correct": 175,
+    "correct_pct": 100.0,
+    "ci95": [
+     97.85195390781564,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Fault in inrush": {
+    "n": 47,
+    "correct": 0,
+    "correct_pct": 0.0,
+    "ci95": [
+     6.938893903907228e-16,
+     7.55601711983887
+    ],
+    "should_trip": true,
+    "median_ms": null
+   },
+   "Inrush loaded": {
+    "n": 77,
+    "correct": 0,
+    "correct_pct": 0.0,
+    "ci95": [
+     3.469446951953614e-16,
+     4.7520088667220834
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Inrush no-load": {
+    "n": 79,
+    "correct": 0,
+    "correct_pct": 0.0,
+    "ci95": [
+     0.0,
+     4.637283683559951
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Internal CT-sat": {
+    "n": 44,
+    "correct": 44,
+    "correct_pct": 100.0,
+    "ci95": [
+     91.97016822179859,
+     99.99999999999999
+    ],
+    "should_trip": true,
+    "median_ms": 1.25
+   },
+   "Internal HV-side": {
+    "n": 77,
+    "correct": 77,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.24799113327794,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 0.625
+   },
+   "Internal HiZ": {
+    "n": 63,
+    "correct": 34,
+    "correct_pct": 53.96825396825397,
+    "ci95": [
+     41.78903692159612,
+     65.6913345835743
+    ],
+    "should_trip": true,
+    "median_ms": 6.5625
+   },
+   "Internal LV solid": {
+    "n": 196,
+    "correct": 196,
+    "correct_pct": 100.0,
+    "ci95": [
+     98.07767752059631,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 1.25
+   },
+   "Normal": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Over-excitation": {
+    "n": 119,
+    "correct": 69,
+    "correct_pct": 57.983193277310924,
+    "ci95": [
+     49.0013401018628,
+     66.46573294179669
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Recovery inrush": {
+    "n": 32,
+    "correct": 0,
+    "correct_pct": 0.0,
+    "ci95": [
+     0.0,
+     10.71827150573635
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "SOTF": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 0.625
+   }
+  },
+  "variant": "87T alone",
+  "missed_trips": 29,
+  "dependability_ci95": [
+   91.64623696475671,
+   95.85651138946412
+  ],
+  "security_ci95": [
+   58.495889907618256,
+   65.3682301401204
+  ]
+ },
+ "LSTM alone": {
+  "n_fault": 491,
+  "n_healthy": 763,
+  "dependability_pct": 92.26069246435846,
+  "security_pct": 89.77719528178244,
+  "missed": 38,
+  "false_trips": 78,
+  "pre_fault_trips": 0,
+  "operate": {
+   "n": 453,
+   "median_ms": 16.25,
+   "p90_ms": 20.0,
+   "max_ms": 36.875,
+   "within_1_cycle_pct": 90.72847682119205,
+   "within_2_cycles_pct": 100.0
+  },
+  "undetectable": {
+   "n": 32,
+   "tripped_pct": 0.0
+  },
+  "by_category": {
+   "Evolving": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 15.9375
+   },
+   "External CT-sat": {
+    "n": 99,
+    "correct": 53,
+    "correct_pct": 53.535353535353536,
+    "ci95": [
+     43.76291394106047,
+     63.043670164982224
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External HiZ": {
+    "n": 24,
+    "correct": 24,
+    "correct_pct": 100.0,
+    "ci95": [
+     86.20194241710247,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External in inrush": {
+    "n": 39,
+    "correct": 33,
+    "correct_pct": 84.61538461538461,
+    "ci95": [
+     70.27023013426569,
+     92.75262615494853
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "External solid": {
+    "n": 175,
+    "correct": 149,
+    "correct_pct": 85.14285714285714,
+    "ci95": [
+     79.1208862999127,
+     89.65505844672343
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Fault in inrush": {
+    "n": 47,
+    "correct": 47,
+    "correct_pct": 100.0,
+    "ci95": [
+     92.44398288016113,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 17.5
+   },
+   "Inrush loaded": {
+    "n": 77,
+    "correct": 77,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.24799113327794,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Inrush no-load": {
+    "n": 79,
+    "correct": 79,
+    "correct_pct": 100.0,
+    "ci95": [
+     95.36271631644004,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Internal CT-sat": {
+    "n": 44,
+    "correct": 44,
+    "correct_pct": 100.0,
+    "ci95": [
+     91.97016822179859,
+     99.99999999999999
+    ],
+    "should_trip": true,
+    "median_ms": 17.8125
+   },
+   "Internal HV-side": {
+    "n": 77,
+    "correct": 70,
+    "correct_pct": 90.9090909090909,
+    "ci95": [
+     82.40368875294818,
+     95.52648581064284
+    ],
+    "should_trip": true,
+    "median_ms": 13.75
+   },
+   "Internal HiZ": {
+    "n": 63,
+    "correct": 32,
+    "correct_pct": 50.79365079365079,
+    "ci95": [
+     38.762677115387554,
+     62.73339718564653
+    ],
+    "should_trip": true,
+    "median_ms": 18.125
+   },
+   "Internal LV solid": {
+    "n": 196,
+    "correct": 196,
+    "correct_pct": 100.0,
+    "ci95": [
+     98.07767752059631,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 16.25
+   },
+   "Normal": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Over-excitation": {
+    "n": 119,
+    "correct": 119,
+    "correct_pct": 100.0,
+    "ci95": [
+     96.87272064186726,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "Recovery inrush": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": false,
+    "median_ms": null
+   },
+   "SOTF": {
+    "n": 32,
+    "correct": 32,
+    "correct_pct": 100.0,
+    "ci95": [
+     89.28172849426366,
+     100.0
+    ],
+    "should_trip": true,
+    "median_ms": 15.0
+   }
+  },
+  "variant": "LSTM alone",
+  "missed_trips": 38,
+  "dependability_ci95": [
+   89.55544995622888,
+   94.30977075278184
+  ],
+  "security_ci95": [
+   87.42445683265035,
+   91.73139491039541
+  ]
+ }
+}

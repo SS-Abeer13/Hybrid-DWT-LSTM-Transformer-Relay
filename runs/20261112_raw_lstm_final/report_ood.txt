@@ -1,0 +1,11 @@
+FINAL Raw-Current LSTM (20261112_raw_lstm_final): trained on 2752 traces, thresholds tuned on 486 val traces; OOD scored ONCE
+
+[87T alone] OOD overall: dep 89.3% (149 faults), sec 53.3% (150 healthy), missed 6, false 70
+[LSTM alone] OOD overall: dep 99.3% (149 faults), sec 92.0% (150 healthy), missed 1, false 12
+[Hybrid (87T gate)] OOD overall: dep 96.0% (149 faults), sec 96.0% (150 healthy), missed 6, false 6
+[Hybrid + AI-alone path] OOD overall: dep 99.3% (149 faults), sec 92.7% (150 healthy), missed 1, false 11
+    block 1 extreme load (1-10 %, 110-130 %)                     dep 100.0% sec  93.3% missed 0 false 2
+    block 2 weak source 3x + 49.5/50.5 Hz                        dep 100.0% sec 100.0% missed 0 false 0
+    block 3 CT burden 8-12x                                      dep 100.0% sec  96.7% missed 0 false 1
+    block 4 over-excitation 1.5-1.6 pu + residual flux 0.9 pu    dep 100.0% sec  80.0% missed 0 false 6
+    block 5 noise 5 % + CT mismatch +/-8 %                       dep  96.6% sec  93.3% missed 1 false 2

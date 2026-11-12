@@ -1,0 +1,140 @@
+{
+  "transfer_tests_holm4": {
+    "Plant B Dependability": {
+      "name": "Plant B Dependability",
+      "n": 491,
+      "ref_correct": 455,
+      "raw_correct": 459,
+      "ref_pct": 92.66802443991854,
+      "raw_pct": 93.48268839103869,
+      "diff_pt": 0.8146639511201528,
+      "both_correct": 454,
+      "ref_only_correct": 1,
+      "raw_only_correct": 5,
+      "both_incorrect": 31,
+      "n_discordant": 6,
+      "p_raw": 0.21875,
+      "p_holm": 0.4375,
+      "significant_05": false
+    },
+    "Plant B Security": {
+      "name": "Plant B Security",
+      "n": 763,
+      "ref_correct": 674,
+      "raw_correct": 700,
+      "ref_pct": 88.33551769331586,
+      "raw_pct": 91.74311926605505,
+      "diff_pt": 3.407601572739182,
+      "both_correct": 653,
+      "ref_only_correct": 21,
+      "raw_only_correct": 47,
+      "both_incorrect": 42,
+      "n_discordant": 68,
+      "p_raw": 0.0021862431776861714,
+      "p_holm": 0.008744972710744685,
+      "significant_05": true
+    },
+    "OOD Dependability": {
+      "name": "OOD Dependability",
+      "n": 149,
+      "ref_correct": 146,
+      "raw_correct": 148,
+      "ref_pct": 97.98657718120805,
+      "raw_pct": 99.32885906040268,
+      "diff_pt": 1.3422818791946298,
+      "both_correct": 146,
+      "ref_only_correct": 0,
+      "raw_only_correct": 2,
+      "both_incorrect": 1,
+      "n_discordant": 2,
+      "p_raw": 0.5,
+      "p_holm": 0.5,
+      "significant_05": false
+    },
+    "OOD Security": {
+      "name": "OOD Security",
+      "n": 150,
+      "ref_correct": 144,
+      "raw_correct": 139,
+      "ref_pct": 96.0,
+      "raw_pct": 92.66666666666667,
+      "diff_pt": -3.3333333333333286,
+      "both_correct": 138,
+      "ref_only_correct": 6,
+      "raw_only_correct": 1,
+      "both_incorrect": 5,
+      "n_discordant": 7,
+      "p_raw": 0.125,
+      "p_holm": 0.375,
+      "significant_05": false
+    }
+  },
+  "harm_tests_holm2": {
+    "Plant-A CV Dependability vs Tuned Harmonic 87T": {
+      "name": "Plant-A CV Dependability vs Tuned Harmonic 87T",
+      "n": 3717,
+      "ref_correct": 3449,
+      "raw_correct": 3533,
+      "ref_pct": 92.78988431530804,
+      "raw_pct": 95.04977132095776,
+      "diff_pt": 2.2598870056497162,
+      "both_correct": 3378,
+      "ref_only_correct": 71,
+      "raw_only_correct": 155,
+      "both_incorrect": 113,
+      "n_discordant": 226,
+      "p_raw": 2.3472353149285236e-08,
+      "p_holm": 4.694470629857047e-08,
+      "significant_05": true
+    },
+    "Plant-A CV Security vs Tuned Harmonic 87T": {
+      "name": "Plant-A CV Security vs Tuned Harmonic 87T",
+      "n": 5910,
+      "ref_correct": 5847,
+      "raw_correct": 5834,
+      "ref_pct": 98.93401015228426,
+      "raw_pct": 98.71404399323181,
+      "diff_pt": -0.2199661590524471,
+      "both_correct": 5773,
+      "ref_only_correct": 74,
+      "raw_only_correct": 61,
+      "both_incorrect": 2,
+      "n_discordant": 135,
+      "p_raw": 0.30168250274562924,
+      "p_holm": 0.30168250274562924,
+      "significant_05": false
+    }
+  },
+  "hypotheses": {
+    "H-R1": {
+      "statement": "on the plant-A CV common set, the raw hybrid is significantly more dependable than the tuned harmonic 87T and not significantly less secure",
+      "verdict": "CONFIRMED",
+      "dep_diff_pt": 2.2598870056497162,
+      "dep_p_holm": 4.694470629857047e-08,
+      "sec_diff_pt": -0.2199661590524471,
+      "sec_p_holm": 0.30168250274562924
+    },
+    "H-R2": {
+      "statement": "on plant B, the raw hybrid is within 3 pt of the DWT hybrid on both metrics and not significantly different",
+      "verdict": "REJECTED",
+      "within_3pt": false,
+      "not_significant": false,
+      "dep_diff_pt": 0.8146639511201528,
+      "dep_p_holm": 0.4375,
+      "sec_diff_pt": 3.407601572739182,
+      "sec_p_holm": 0.008744972710744685
+    },
+    "H-R3": {
+      "statement": "on OOD, the raw hybrid is within 3 pt of the DWT hybrid on both metrics (descriptive)",
+      "verdict": "REJECTED",
+      "within_3pt": false,
+      "dep_diff_pt": 1.3422818791946298,
+      "sec_diff_pt": -3.3333333333333286
+    }
+  },
+  "decision": {
+    "rule": 3,
+    "text": "Rule 3: Raw significantly better than DWT on plant B: report plainly; author decides the framing.",
+    "h_r1_rule": "One sentence that the raw hybrid beats the tuned harmonic 87T on plant-A CV is included."
+  }
+}
