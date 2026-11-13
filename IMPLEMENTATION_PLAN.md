@@ -1107,6 +1107,43 @@
 - **Compilation Verification:**
   - `pdflatex` run on `paper_epsr/main.tex`: 0 errors, 0 warnings, 0 undefined citations/references. Output `main.pdf` generated cleanly (17 pages).
 
+### 2026-11-13 15:15 - Review Round 3 Fixes: Manuscript Convergence & Final Polish
+
+- **Conclusion Rewritten (Macros Only):**
+  - Stated that on Plant-A CV the DWT hybrid exceeds the textbook-setting harmonic 87T in dependability (\cvHybDep\,\% vs.\ \cvHarmDep\,\%) at equal security (\cvHybSec\,\% vs.\ \cvHarmSec\,\%), but is statistically indistinguishable from the validation-tuned harmonic 87T (\cvHybDep\,\% vs.\ \rawCvHarmDepTuned\,\%, discordant pairs \darDwtCvHarmWinDwt{} vs.\ \darDwtCvHarmWinTuned{}, exact McNemar $p=\darDwtCvHarmP$).
+  - Clarified distinct physical failure modes: hybrid wins on inrush-coincident faults where harmonic restraint blocks, while the tuned conventional relay wins on low-current faults.
+  - Reported raw-current LSTM ablation in the identical logic: significantly more dependable than both DWT-LSTM (+\rawCvDepDiff\,pt, $p=\rawCvDepP$) and tuned harmonic 87T (+\rawCvHarmDepDiff\,pt, $p=\rawCvHarmDepP$) on Plant-A CV, with equivalent security.
+  - Reported Plant B zero-shot limitation: validation-tuned harmonic 87T beats both learned variants on dependability (\dxTwoPbDepTuned\,\% vs.\ raw \rawZsDepRaw\,\%) and security (\dxTwoPbSecTuned\,\% vs.\ raw \rawZsSecRaw\,\% and DWT \zsPropSec\,\%); transfer requires target retraining or pooling (\cpDep\,\% / \cpSec\,\%).
+  - Removed "mainly on faults below the 87T pickup".
+
+- **Limitations Section Updated:**
+  - Specified "textbook-setting" harmonic 87T where the dependability claim applies, adding that the deployed DWT relay is statistically indistinguishable from the validation-tuned setting.
+  - Clarified that closed-loop Simulink execution and embedded latency benchmarks are evaluated for the DWT-LSTM model only; raw-current LSTM latency was not measured.
+
+- **Highlights Refined (`paper_epsr/highlights.txt`):**
+  - Updated bullet 3 to distinguish textbook vs.\ tuned harmonic 87T.
+  - Added bullet 4 covering the raw-current LSTM ablation (wavelet front-end not needed).
+  - All 5 bullets strictly within $\le 85$ characters including spaces.
+
+- **Mechanism Paragraph Refinements:**
+  - Removed literal text "via macros".
+  - Replaced correct counts phrasing with: `discordant pairs \darDwtCvHarmWinDwt{} vs.\ \darDwtCvHarmWinTuned{}, exact McNemar $p=\darDwtCvHarmP$`.
+  - Added `\darDwtCvHarmP` (0.733) to `tools/build_paper_macros_v5.py`.
+  - Dropped `Fig.~\ref{fig:dar_tradeoff}` citation from the persistence-AUC sentence; added dedicated sentence describing the descriptive AI-alone threshold sweep citing `Fig.~\ref{fig:dar_tradeoff}`.
+
+- **Keywords Updated:**
+  - Replaced "wavelet transform" with "ablation" in `paper_epsr/main.tex`.
+
+- **Declarations Section:**
+  - Verified untouched (no changes to Declarations).
+
+- **Hand-Typed Numbers Audit:**
+  - Grepped `paper_epsr/main.tex` for hand-typed numbers outside macros; reported remaining physical constants, architectural dimensions, and section cross-references. All statistical and experimental numbers are strictly governed by macros.
+
+- **Compilation Verification:**
+  - Clean compile with `pdflatex`: 0 errors, 0 warnings, 0 undefined references; 17 pages.
+
+
 
 
 

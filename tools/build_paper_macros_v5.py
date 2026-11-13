@@ -235,6 +235,7 @@ if (dar_path / "dar_results.json").is_file():
     put("darSoloFaN", dar["A3"]["solo_false_alarms"]["n"], "{:d}")
     put("darDwtCvHarmWinDwt", dar["A1_R2"]["fault"]["hybrid_only"], "{:d}")
     put("darDwtCvHarmWinTuned", dar["A1_R2"]["fault"]["R2_only"], "{:d}")
+    put("darDwtCvHarmP", dar["A1_R2"]["fault"]["p"], "{:.3f}")
     put("darLvMissedN", dar["A2"]["solid_family_audit"]["r1_never_solid_count"], "{:d}")
     put("darLvRescuedN", dar["A2"]["solid_family_audit"]["r1_never_solid_rescued_count"], "{:d}")
 
