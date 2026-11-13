@@ -229,9 +229,16 @@ if (raw_cv_path / "round4_stats.json").is_file():
     put("darDwtCvHarmDepDiff", p_dwt_tuned["dep"]["diff_pt"])
     r1_dwt_tuned = r4["dwt_tuned"]["20261021"]
     put("darDwtCvHarmDepRepOneDiff", r1_dwt_tuned["dep"]["diff_pt"])
+    put("darDwtCvHarmRepOneDepDiff", r1_dwt_tuned["dep"]["diff_pt"])
+    put("darDwtCvHarmRepOneDepDwt", r1_dwt_tuned["dep"]["raw_pct"])
+    put("darDwtCvHarmRepOneDepTuned", r1_dwt_tuned["dep"]["ref_pct"])
+    put("darDwtCvHarmRepOneWinDwt", r1_dwt_tuned["dep"]["raw_only_correct"], "{:d}")
+    put("darDwtCvHarmRepOneWinTuned", r1_dwt_tuned["dep"]["ref_only_correct"], "{:d}")
+    put("darDwtCvHarmRepOneP", r1_dwt_tuned["dep"]["p_holm"], "{:.3f}")
 
 # Difference between textbook 87T and DWT relay on security (first repetition, table 6.3)
-put("mcPSecDiff", 99.40 - 99.14, "{:.2f}")
+mc_p_sec = st["mcnemar"]["proposed_vs_harmonic_87t_per_phase"]["security"]
+put("mcPSecDiff", mc_p_sec["accuracy_B_pct"] - mc_p_sec["accuracy_A_pct"], "{:.2f}")
 
 raw_fin_path = R / "20261112_raw_lstm_final"
 if (raw_fin_path / "rescore_checks_stats.json").is_file():

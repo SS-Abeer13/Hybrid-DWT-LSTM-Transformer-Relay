@@ -1,44 +1,194 @@
-% Only entries I am confident exist are listed; every field must still be checked against the publisher record (DOI) before submission.
+% Verified 2026-11-13 against publisher / DOI records (Crossref audit of 2026-10-31, documents/reference_audit.md,
+% plus web checks of the bibliographic record and abstract). Each entry is cited only for what its abstract or the
+% project's reading notes (documents/baselines/*_spec.md) say it does.
+
+% ---- Methods and statistics
 @article{hochreiter1997,
   author = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
   title = {Long Short-Term Memory},
   journal = {Neural Computation},
-  volume = {9}, number = {8}, pages = {1735--1780}, year = {1997}
+  volume = {9}, number = {8}, pages = {1735--1780}, year = {1997},
+  doi = {10.1162/neco.1997.9.8.1735}
+}
+@inproceedings{cho2014,
+  author = {Cho, Kyunghyun and van Merri{\"e}nboer, Bart and Gulcehre, Caglar and Bahdanau, Dzmitry and Bougares, Fethi and Schwenk, Holger and Bengio, Yoshua},
+  title = {Learning Phrase Representations using {RNN} Encoder--Decoder for Statistical Machine Translation},
+  booktitle = {Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages = {1724--1734}, year = {2014}, address = {Doha, Qatar},
+  doi = {10.3115/v1/D14-1179}
 }
 @article{mallat1989,
   author = {Mallat, Stephane G.},
   title = {A theory for multiresolution signal decomposition: the wavelet representation},
   journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  volume = {11}, number = {7}, pages = {674--693}, year = {1989}
+  volume = {11}, number = {7}, pages = {674--693}, year = {1989},
+  doi = {10.1109/34.192463}
 }
 @article{mcnemar1947,
   author = {McNemar, Quinn},
   title = {Note on the sampling error of the difference between correlated proportions or percentages},
-  journal = {Psychometrika}, volume = {12}, number = {2}, pages = {153--157}, year = {1947}
+  journal = {Psychometrika}, volume = {12}, number = {2}, pages = {153--157}, year = {1947},
+  doi = {10.1007/BF02295996}
 }
 @article{wilson1927,
   author = {Wilson, Edwin B.},
   title = {Probable inference, the law of succession, and statistical inference},
   journal = {Journal of the American Statistical Association},
-  volume = {22}, number = {158}, pages = {209--212}, year = {1927}
+  volume = {22}, number = {158}, pages = {209--212}, year = {1927},
+  doi = {10.1080/01621459.1927.10502953}
+}
+@article{holm1979,
+  author = {Holm, Sture},
+  title = {A simple sequentially rejective multiple test procedure},
+  journal = {Scandinavian Journal of Statistics}, volume = {6}, number = {2}, pages = {65--70}, year = {1979}
 }
 @article{dietterich1998,
   author = {Dietterich, Thomas G.},
   title = {Approximate statistical tests for comparing supervised classification learning algorithms},
-  journal = {Neural Computation}, volume = {10}, number = {7}, pages = {1895--1923}, year = {1998}
+  journal = {Neural Computation}, volume = {10}, number = {7}, pages = {1895--1923}, year = {1998},
+  doi = {10.1162/089976698300017197}
 }
 @article{kapoor2023,
   author = {Kapoor, Sayash and Narayanan, Arvind},
   title = {Leakage and the reproducibility crisis in machine-learning-based science},
-  journal = {Patterns}, volume = {4}, number = {9}, pages = {100804}, year = {2023}
+  journal = {Patterns}, volume = {4}, number = {9}, pages = {100804}, year = {2023},
+  doi = {10.1016/j.patter.2023.100804}
 }
+
+% ---- Conventional transformer differential protection
 @article{sharp1958,
   author = {Sharp, R. L. and Glassburn, W. E.},
-  title = {A transformer differential relay with second-harmonic restraint},
-  journal = {AIEE Transactions, Part III (Power Apparatus and Systems)}, volume = {77}, pages = {913--918}, year = {1958}
+  title = {A Transformer Differential Relay with Second-Harmonic Restraint},
+  journal = {Transactions of the American Institute of Electrical Engineers. Part III: Power Apparatus and Systems},
+  volume = {77}, number = {3}, pages = {913--918}, year = {1958},
+  doi = {10.1109/AIEEPAS.1958.4500059}
 }
 @misc{ieee_c37_91,
   author = {{IEEE}},
-  title = {IEEE Guide for Protecting Power Transformers, IEEE Std C37.91},
-  note = {edition to be confirmed}, year = {2008}
+  title = {{IEEE} Guide for Protecting Power Transformers, {IEEE} Std {C37.91-2021} (Revision of {IEEE} Std {C37.91-2008})},
+  howpublished = {IEEE Standards Association}, year = {2021}
+}
+@article{phadke1983,
+  author = {Phadke, A. G. and Thorp, J. S.},
+  title = {A New Computer-Based Flux-Restrained Current-Differential Relay for Power Transformer Protection},
+  journal = {IEEE Transactions on Power Apparatus and Systems},
+  volume = {PAS-102}, number = {11}, pages = {3624--3629}, year = {1983},
+  doi = {10.1109/TPAS.1983.317711}
+}
+@article{lin2002,
+  author = {Lin, Xiang-ning and Liu, Pei and Malik, O. P.},
+  title = {Studies for identification of the inrush based on improved correlation algorithm},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {17}, number = {4}, pages = {901--907}, year = {2002},
+  doi = {10.1109/TPWRD.2002.803730}
+}
+@article{dashti2014,
+  author = {Dashti, Hamed and Sanaye-Pasand, Majid},
+  title = {Power Transformer Protection Using a Multiregion Adaptive Differential Relay},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {29}, number = {2}, pages = {777--785}, year = {2014},
+  doi = {10.1109/TPWRD.2013.2280023}
+}
+
+% ---- Wavelet-based methods
+@article{ozgonenel2014,
+  author = {{\"O}zg{\"o}nenel, Okan and Karag{\"o}l, Serap},
+  title = {Transformer differential protection using wavelet transform},
+  journal = {Electric Power Systems Research},
+  volume = {114}, pages = {60--67}, year = {2014},
+  doi = {10.1016/j.epsr.2014.04.008}
+}
+@article{medeiros2016,
+  author = {Medeiros, R. P. and Costa, F. B. and Silva, K. M.},
+  title = {Power Transformer Differential Protection Using the Boundary Discrete Wavelet Transform},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {31}, number = {5}, pages = {2083--2095}, year = {2016},
+  doi = {10.1109/TPWRD.2015.2513778}
+}
+@article{medeiros2022,
+  author = {Medeiros, Rodrigo Prado and Costa, Flavio Bezerra and Silva, Kleber Melo and Chavez Muro, Jose de Jesus and Lima J{\'u}nior, Jose Raimundo and Popov, Marjan},
+  title = {A Clarke-Wavelet-Based Time-Domain Power Transformer Differential Protection},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {37}, number = {1}, pages = {317--328}, year = {2022},
+  doi = {10.1109/TPWRD.2021.3059732}
+}
+@article{noshad2014,
+  author = {Noshad, Bahram and Razaz, Morteza and Seifossadat, Seyed Ghodratollah},
+  title = {A new algorithm based on {Clarke's} Transform and Discrete Wavelet Transform for the differential protection of three-phase power transformers considering the ultra-saturation phenomenon},
+  journal = {Electric Power Systems Research},
+  volume = {110}, pages = {9--24}, year = {2014},
+  doi = {10.1016/j.epsr.2014.01.001}
+}
+
+% ---- CT saturation
+@article{kang2004,
+  author = {Kang, Yong-Cheol and Ok, Seung-Hun and Kang, Sang-Hee},
+  title = {A {CT} saturation detection algorithm},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {19}, number = {1}, pages = {78--85}, year = {2004},
+  doi = {10.1109/TPWRD.2003.820200}
+}
+@article{hajipour2015,
+  author = {Hajipour, Ehsan and Vakilian, Mehdi and Sanaye-Pasand, Majid},
+  title = {Current-Transformer Saturation Compensation for Transformer Differential Relays},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {30}, number = {5}, pages = {2293--2302}, year = {2015},
+  doi = {10.1109/TPWRD.2015.2411736}
+}
+
+% ---- Machine-learning transformer protection
+@article{tripathy2010,
+  author = {Tripathy, M. and Maheshwari, R. P. and Verma, H. K.},
+  title = {Power Transformer Differential Protection Based On Optimal Probabilistic Neural Network},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {25}, number = {1}, pages = {102--112}, year = {2010},
+  doi = {10.1109/TPWRD.2009.2028800}
+}
+@article{ngaopitakkul2006,
+  author = {Ngaopitakkul, A. and Kunakorn, A.},
+  title = {Internal fault classification in transformer windings using combination of discrete wavelet transforms and back-propagation neural networks},
+  journal = {International Journal of Control, Automation, and Systems},
+  volume = {4}, number = {3}, pages = {365--371}, year = {2006}
+}
+@article{shah2013,
+  author = {Shah, Ashesh M. and Bhalja, Bhavesh R.},
+  title = {Discrimination Between Internal Faults and Other Disturbances in Transformer Using the Support Vector Machine-Based Protection Scheme},
+  journal = {IEEE Transactions on Power Delivery},
+  volume = {28}, number = {3}, pages = {1508--1515}, year = {2013},
+  doi = {10.1109/TPWRD.2012.2227979}
+}
+@article{shah2016,
+  author = {Shah, Ashesh M. and Bhalja, Bhavesh R.},
+  title = {Fault discrimination scheme for power transformer using random forest technique},
+  journal = {IET Generation, Transmission \& Distribution},
+  volume = {10}, number = {6}, pages = {1431--1439}, year = {2016},
+  doi = {10.1049/iet-gtd.2015.0955}
+}
+@article{afrasiabi2020,
+  author = {Afrasiabi, Shahabodin and Afrasiabi, Mousa and Parang, Benyamin and Mohammadi, Mohammad},
+  title = {Integration of Accelerated Deep Neural Network Into Power Transformer Differential Protection},
+  journal = {IEEE Transactions on Industrial Informatics},
+  volume = {16}, number = {2}, pages = {865--876}, year = {2020},
+  doi = {10.1109/TII.2019.2929744}
+}
+@article{simoes2021,
+  author = {Sim{\~o}es, Lucas D. and Costa, Hagi J. D. and Aires, Matheus N. O. and Medeiros, Rodrigo P. and Costa, Flavio B. and Bretas, Arturo S.},
+  title = {A power transformer differential protection based on support vector machine and wavelet transform},
+  journal = {Electric Power Systems Research},
+  volume = {197}, pages = {107297}, year = {2021},
+  doi = {10.1016/j.epsr.2021.107297}
+}
+@article{alhamd2024,
+  author = {Alhamd, Qusay and Saniei, Mohsen and Seifossadat, Seyyed Ghodratollah and Mashhour, Elaheh},
+  title = {Advanced Fault Detection in Power Transformers Using Improved Wavelet Analysis and {LSTM} Networks Considering Current Transformer Saturation and Uncertainties},
+  journal = {Algorithms},
+  volume = {17}, number = {9}, pages = {397}, year = {2024},
+  doi = {10.3390/a17090397}
+}
+@article{key2025,
+  author = {Key, Sopheap and Leap, Soupheng and Yoon, Seong-Min and Lee, Heungseok and Nam, Soon-Ryul},
+  title = {A Dual Deep Neural Network Approach for Discriminating Internal Faults and Inrush Currents in Transformers Under {CT} Saturation},
+  journal = {IEEE Access},
+  volume = {13}, pages = {178492--178504}, year = {2025},
+  doi = {10.1109/ACCESS.2025.3618747}
 }

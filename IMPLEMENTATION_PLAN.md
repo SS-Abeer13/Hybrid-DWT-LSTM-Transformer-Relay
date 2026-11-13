@@ -1293,3 +1293,28 @@
 
 - **4. Compilation Verification:**
   - Clean `pdflatex` compilation verified (0 errors, 0 undefined references, 18 pages).
+
+### 2026-11-13 17:30 - Citations resolved in paper_epsr; Plan V5-DAR closed
+- All `\tc{}` placeholders in `paper_epsr/main.tex` replaced by `\citep`; `paper_epsr/refs.bib` rewritten: 27 entries, every one cited, every one checked against the publisher / DOI record and its abstract (details and decisions in `paper_epsr/REFERENCES_TO_VERIFY.md`, section "Resolved for the EPSR paper"). Key check: 27 cited keys = 27 bib entries; BibTeX run without warnings (stand-alone natbib test; elsarticle compile still to be run on the PC).
+- Wording fixes made with the citations: "five literature classifiers" -> "five classifier families used in the transformer-protection literature, re-implemented on the same wavelet features" (old RF / GRU attributions were wrong); Statistics: "(continuity correction)" -> "exact (binomial)" (the code reports the exact p-value), Holm cited; Limitations: "Block-decomposition" -> boundary-wavelet (medeiros2016), author to confirm.
+- Found, not changed (for the author / next session): (a) the Conclusion's DWT-vs-tuned-87T sentence still prints the pooled p (`\darDwtCvHarmP` = 0.733, discordant 110 vs 104), which is pseudo-replicated; the first-repetition values (discordant 25 vs 36, p_Holm 0.400) should be used, as for all other plant-A CV tests after Round 4. (b) `tools/build_paper_macros_v5.py` sets `\mcPSecDiff` from hand-typed numbers (`99.40 - 99.14`); it should read them from the result file.
+- `IMPLEMENTATION_PLAN_V5_DAR.md` marked CLOSED, with a note that its pooled p-values are superseded by the Round 4 first-repetition results.
+
+### 2026-11-13 17:45 - Citation Resolution Verified & Conclusion/Macro Cleanups
+
+- **BibTeX Verification:**
+  - Ran full four-pass compilation: `pdflatex` -> `bibtex` -> `pdflatex` -> `pdflatex` on `paper_epsr/main.tex`.
+  - Reference list rendered cleanly with 27 references (pages 17--20).
+  - Verified 0 LaTeX warnings, 0 BibTeX warnings, 0 undefined citations (`main.log` checked).
+
+- **Item (a) - Conclusion DWT-vs-Tuned Sentence:**
+  - Replaced pooled pseudo-replicated values (`\darDwtCvHarmP = 0.733`, discordant 110 vs 104) with first-repetition primary macros:
+    - Discordant pairs: `\darDwtCvHarmRepOneWinDwt` (36) vs `\darDwtCvHarmRepOneWinTuned` (25).
+    - Exact McNemar $p_{\text{Holm}}$: `\darDwtCvHarmRepOneP` (0.400, Holm-corrected over 2).
+    - Accompanying first-repetition rates and diff: `\darDwtCvHarmRepOneDepDwt` (93.87%) vs `\darDwtCvHarmRepOneDepTuned` (92.98%), diff `\darDwtCvHarmRepOneDepDiff` (+0.89 pt); pooled diff recorded as `\darDwtCvHarmDepDiff` (+0.16 pt).
+  - Aligned the same first-repetition values in Section 6 mechanism text and Limitations.
+
+- **Item (b) - Dynamic `\mcPSecDiff` Macro:**
+  - Replaced hand-typed `99.40 - 99.14` in `tools/build_paper_macros_v5.py` with direct read from `runs/20261029_v5_stats/stats.json`:
+    `st["mcnemar"]["proposed_vs_harmonic_87t_per_phase"]["security"]["accuracy_B_pct"] - st["mcnemar"]["proposed_vs_harmonic_87t_per_phase"]["security"]["accuracy_A_pct"]` (`\mcPSecDiff` = 0.25).
+

@@ -1,5 +1,20 @@
 # References to verify before submission
 
+## Resolved for the EPSR paper (2026-11-13)
+All `\tc{}` placeholders in `main.tex` are replaced. `refs.bib` has 27 entries, each cited, each checked against the publisher / DOI record (Crossref audit of 2026-10-31 in `documents/reference_audit.md`, plus web checks of the record and abstract on 2026-11-13). Every key is cited only for what its abstract or the project's reading notes (`documents/baselines/*_spec.md`) support.
+- Harmonic restraint and alternatives: sharp1958, phadke1983 (flux restraint), lin2002 (waveform correlation), dashti2014 (adaptive multi-region), ieee_c37_91 (2021 edition, revision of 2008).
+- Wavelet methods: ozgonenel2014 (wavelet packets + ANN), medeiros2016 (boundary DWT), medeiros2022 (Clarke-wavelet), noshad2014 (Clarke + DWT).
+- CT saturation: kang2004 (third-difference detection, IEEE TPWRD 19(1)), hajipour2015 (compensation).
+- Learned classifiers: shah2013 (SVM), simoes2021 (SVM + wavelet), tripathy2010 (PNN), ngaopitakkul2006 (DWT + BPNN, no DOI), shah2016 (random forest), afrasiabi2020 (CNN; also compares GRU), key2025 (stacked denoising autoencoders), alhamd2024 (wavelet + LSTM), cho2014 (GRU architecture).
+- Methods / statistics: hochreiter1997, mallat1989, mcnemar1947, dietterich1998, holm1979, wilson1927, kapoor2023.
+Decisions recorded with this pass:
+1. The "five literature classifiers" are now called "five classifier families used in the transformer-protection literature, re-implemented on the same wavelet features rather than reproduced". Reason: the old attributions were wrong (Abdusalam 2022 has no random forest; Key 2025 has no GRU, see the specs). The random forest is now attributed to Shah & Bhalja 2016; the GRU to Cho et al. 2014, with Afrasiabi et al. 2020 noted as having used a GRU as a comparison model.
+2. "Block-decomposition" detector in Limitations: no such method was found; the sentence now names the boundary-wavelet (medeiros2016) and Clarke-wavelet (medeiros2022) detectors. **Author: confirm that these are the two methods you meant.**
+3. Statistics sentence: the code (`tools/compute_v4_statistics.py`, `n5_statistics.py`, Round 4 script) reports the exact binomial McNemar p-value; the corrected chi-square is computed but not used. "(continuity correction)" was therefore wrong and is replaced by "exact (binomial)"; Holm is now cited (holm1979).
+4. Not used in the paper (unverifiable or wrong in the thesis list): ref2, ref5, ref10, ref18, ref31-35 (no record found), and the thesis attributions listed in `documents/reference_audit.md`. The thesis bibliography still needs the same correction separately.
+
+## Thesis bibliography (original list, unchanged)
+
 The paper currently contains real, checked-by-memory entries only for the items in `refs.bib` (still to be checked against the publisher record / DOI), and red `[cite: ...]` placeholders for everything else.
 The 37 entries of the thesis bibliography (`latex_source/MIST_Thesis_LaTeX/MyReferences.bib`) are free-text notes. Their numbering is not consistent with the thesis text (for example the benchmark script cites Sharp and Glassburn as [7], while entry ref7 is a different paper), so none of them is used until each one is looked up. Candidate list:
 

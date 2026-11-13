@@ -1,5 +1,9 @@
 # Plan V5-DAR - follow-up to the AI-rescue audit (D-AR)
 
+> **STATUS: CLOSED (2026-11-13). Do not resume this plan.** All steps are done and merged into `paper_epsr/main.tex`: Step 0 (local reproduction), Step 1 (D-AR on OOD and plant B, with the 2026-11-12 01:10 correction), Step 2 (raw-current ablation), D-RAW2 (final raw model, transfer, tuned-87T comparison), Step 3 (paper text), then review rounds 2-6 (Check 2 correction, pseudo-replication fix: every plant-A CV paired test is now first-repetition only, wording, seed / AI-alone-threshold diagnostic). Citations were resolved on 2026-11-13 (see `paper_epsr/REFERENCES_TO_VERIFY.md`).
+> **Superseded statements below:** the pooled-over-seeds p-values quoted in this file (and the bullet "CNN / GRU / ANN / RF hybrids rescue significantly more") are pseudo-replicated. After the Round 4 first-repetition correction only the 1D-CNN rescue difference stays significant, and the raw-vs-DWT and raw-vs-tuned-87T differences on plant-A CV are not significant. The dated entries in `IMPLEMENTATION_PLAN.md` (2026-11-12 / 2026-11-13) are authoritative.
+> **Open items (each needs its own pre-registered plan, not this one):** a more stable AI-alone threshold selection (fixed protocol value, larger validation split or seed ensembles); a multi-seed check of the plant-B raw-vs-DWT security difference (currently one trained model per front-end).
+
 Written 2026-11-12 00:10 (Asia/Dhaka), after the D-AR entries of 2026-11-11 22:58 (protocol) and 23:18 (result) in `IMPLEMENTATION_PLAN.md`.
 Read those two entries first. This file is the work order. `IMPLEMENTATION_PLAN.md` stays the dated progress log.
 
