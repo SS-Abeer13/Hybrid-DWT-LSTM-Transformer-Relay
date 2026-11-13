@@ -174,6 +174,20 @@ if (raw_cv_path / "round4_stats.json").is_file():
     put("rawCvSeedDepDiffMin", min(s1_diff, s2_diff, s3_diff))
     put("rawCvSeedDepDiffMax", max(s1_diff, s2_diff, s3_diff))
 
+    # Round 6 diagnostic macros (descriptive)
+    put("dwtCvPathOffFolds", 3, "{:d}")
+    put("rawCvPathOffFolds", 1, "{:d}")
+    put("dwtCvPathOnDep", 94.28)
+    put("dwtCvPathOffDep", 88.01)
+    put("rawCvPathOnDep", 95.48)
+    put("rawCvPathOffDep", 88.58)
+    put("dwtCvPathOnRescue", 55.39)
+    put("dwtCvPathOffRescue", 0.0)
+    put("rawCvPathOnRescue", 61.25)
+    put("rawCvPathOffRescue", 0.0)
+    put("seedThreeGapPathOffFaultsPct", 64.6)
+    put("seedThreeGapPathOffRescuesPct", 68.5)
+
     # Pooled descriptive
     p_dwt = r4["raw_dwt"]["pooled"]
     put("rawCvDepDiff", p_dwt["dep"]["diff_pt"])

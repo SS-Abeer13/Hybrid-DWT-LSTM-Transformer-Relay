@@ -1228,3 +1228,68 @@
 - **Compilation Verification:**
   - `paper_epsr/main.pdf` compiled cleanly with `pdflatex`: 0 errors, 0 warnings, 18 pages.
 
+
+
+### 2026-11-13 16:15 - Round 6: Descriptive Diagnostic on AI-Alone Path Threshold Mechanism, Seed-3 Gap Breakdown, Wording and Limitations Alignment
+
+- **Execution:** Completed descriptive diagnostic from saved `result.json` files for both DWT (`runs/20261029_v5_cv5_seeds`) and raw (`runs/20261112_raw_lstm_cv`) cross-validation runs. Diagnostic script created at `tools/diagnostic_round6.py`.
+
+- **1. Per-Fold Listing (ai_threshold, solo_threshold, dependability, security, rescue rate):**
+  - **DWT Hybrid (`runs/20261029_v5_cv5_seeds`):**
+    - Seed 1 (`20261021`):
+      - Fold 1: ai_th=0.9970, solo_th=0.9990 | Dep=93.93% (232/247), Sec=99.50% (396/398), Rescue=52.00% (13/25)
+      - Fold 2: ai_th=0.9500, solo_th=None (OFF) | Dep=88.98% (226/254), Sec=99.50% (395/397), Rescue=0.00% (0/27)
+      - Fold 3: ai_th=0.9600, solo_th=0.9900 | Dep=95.67% (243/254), Sec=98.24% (390/397), Rescue=68.97% (20/29)
+      - Fold 4: ai_th=0.9700, solo_th=0.9950 | Dep=94.35% (234/248), Sec=99.24% (394/397), Rescue=57.14% (16/28)
+      - Fold 5: ai_th=0.9970, solo_th=0.9995 | Dep=96.77% (240/248), Sec=99.25% (395/398), Rescue=73.08% (19/26)
+    - Seed 2 (`20261022`):
+      - Fold 1: ai_th=0.9950, solo_th=0.9999 | Dep=95.67% (243/254), Sec=99.50% (396/398), Rescue=59.26% (16/27)
+      - Fold 2: ai_th=0.9000, solo_th=0.9500 | Dep=97.59% (243/249), Sec=96.73% (384/397), Rescue=83.33% (20/24)
+      - Fold 3: ai_th=0.9970, solo_th=0.9995 | Dep=92.77% (231/249), Sec=99.75% (396/397), Rescue=60.00% (21/35)
+      - Fold 4: ai_th=0.9700, solo_th=0.9990 | Dep=95.93% (236/246), Sec=98.74% (392/397), Rescue=61.90% (13/21)
+      - Fold 5: ai_th=0.9900, solo_th=0.9950 | Dep=89.33% (226/253), Sec=98.74% (393/398), Rescue=28.57% (8/28)
+    - Seed 3 (`20261023`):
+      - Fold 1: ai_th=0.9800, solo_th=None (OFF) | Dep=86.43% (223/258), Sec=99.50% (396/398), Rescue=0.00% (0/34)
+      - Fold 2: ai_th=0.9950, solo_th=0.9950 | Dep=95.20% (238/250), Sec=97.98% (389/397), Rescue=58.33% (14/24)
+      - Fold 3: ai_th=0.7500, solo_th=0.9950 | Dep=88.71% (220/248), Sec=98.99% (393/397), Rescue=7.14% (2/28)
+      - Fold 4: ai_th=0.9900, solo_th=None (OFF) | Dep=88.63% (226/255), Sec=99.75% (396/397), Rescue=0.00% (0/29)
+      - Fold 5: ai_th=0.9990, solo_th=0.9999 | Dep=95.42% (229/240), Sec=98.99% (394/398), Rescue=55.00% (11/20)
+  - **Raw Hybrid (`runs/20261112_raw_lstm_cv`):**
+    - Seed 1 (`20261021`):
+      - Fold 1: ai_th=0.9600, solo_th=0.9990 | Dep=93.93% (232/247), Sec=98.74% (393/398), Rescue=44.00% (11/25)
+      - Fold 2: ai_th=0.8000, solo_th=0.9950 | Dep=98.03% (249/254), Sec=99.24% (394/397), Rescue=81.48% (22/27)
+      - Fold 3: ai_th=0.9600, solo_th=None (OFF) | Dep=88.58% (225/254), Sec=99.24% (394/397), Rescue=0.00% (0/29)
+      - Fold 4: ai_th=0.5000, solo_th=0.9990 | Dep=97.18% (241/248), Sec=98.49% (391/397), Rescue=75.00% (21/28)
+      - Fold 5: ai_th=0.4000, solo_th=0.9990 | Dep=93.15% (231/248), Sec=97.99% (390/398), Rescue=34.62% (9/26)
+    - Seed 2 (`20261022`):
+      - Fold 1: ai_th=0.9500, solo_th=0.9900 | Dep=92.13% (234/254), Sec=98.24% (391/398), Rescue=33.33% (9/27)
+      - Fold 2: ai_th=0.9600, solo_th=0.9950 | Dep=97.19% (242/249), Sec=98.24% (390/397), Rescue=79.17% (19/24)
+      - Fold 3: ai_th=0.8500, solo_th=0.9980 | Dep=86.35% (215/249), Sec=99.50% (395/397), Rescue=11.43% (4/35)
+      - Fold 4: ai_th=0.3000, solo_th=0.9995 | Dep=96.34% (237/246), Sec=98.49% (391/397), Rescue=57.14% (12/21)
+      - Fold 5: ai_th=0.9600, solo_th=0.9990 | Dep=96.84% (245/253), Sec=99.25% (395/398), Rescue=75.00% (21/28)
+    - Seed 3 (`20261023`):
+      - Fold 1: ai_th=0.9000, solo_th=0.9990 | Dep=97.29% (251/258), Sec=99.25% (395/398), Rescue=79.41% (27/34)
+      - Fold 2: ai_th=0.9000, solo_th=0.9980 | Dep=98.40% (246/250), Sec=99.24% (394/397), Rescue=83.33% (20/24)
+      - Fold 3: ai_th=0.8500, solo_th=0.9500 | Dep=95.97% (238/248), Sec=97.23% (386/397), Rescue=64.29% (18/28)
+      - Fold 4: ai_th=0.9600, solo_th=0.9980 | Dep=97.65% (249/255), Sec=98.74% (392/397), Rescue=79.31% (23/29)
+      - Fold 5: ai_th=0.9500, solo_th=0.9990 | Dep=96.25% (231/240), Sec=98.99% (394/398), Rescue=60.00% (12/20)
+
+- **2. Diagnostic Findings:**
+  - **Folds with AI-alone path disabled (`solo_threshold = None`):**
+    - DWT: 3 of 15 folds (Seed 1 Fold 2; Seed 3 Folds 1 and 4).
+    - Raw: 1 of 15 folds (Seed 1 Fold 3).
+  - **Mean dependability and rescue rate of path-off vs path-on folds:**
+    - DWT: Path-on ($n=12$): Mean Dep = 94.28%, Mean Rescue = 55.39%, Mean Sec = 98.80%. Path-off ($n=3$): Mean Dep = 88.01%, Mean Rescue = 0.00%, Mean Sec = 99.58%.
+    - Raw: Path-on ($n=14$): Mean Dep = 95.48%, Mean Rescue = 61.25%, Mean Sec = 98.69%. Path-off ($n=1$): Mean Dep = 88.58%, Mean Rescue = 0.00%, Mean Sec = 99.24%.
+  - **Seed-3 Gap Concentration:**
+    - Total Seed-3 Raw vs DWT difference in correct internal faults: $+79$ faults ($+6.31$ pt, from 1,136 to 1,215).
+    - In Seed-3 folds where DWT path was disabled (folds 1 and 4): $+51$ of the $+79$ fault difference ($64.6\%$) and $+50$ of $+73$ rescue difference ($68.5\%$) sit in these two path-off folds alone.
+
+- **3. Text & Macro Updates:**
+  - Added macros in `tools/build_paper_macros_v5.py`: `\dwtCvPathOffFolds` (3), `\rawCvPathOffFolds` (1), `\dwtCvPathOnDep` (94.28), `\dwtCvPathOffDep` (88.01), `\rawCvPathOnDep` (95.48), `\rawCvPathOffDep` (88.58), `\dwtCvPathOnRescue` (55.39), `\dwtCvPathOffRescue` (0.00), `\rawCvPathOnRescue` (61.25), `\rawCvPathOffRescue` (0.00), `\seedThreeGapPathOffFaultsPct` (64.60), `\seedThreeGapPathOffRescuesPct` (68.50).
+  - Corrected wording across Section 6 and Section 7 (Limitations) to `"sensitivity to the random seed (data split, validation split and initialisation)"`.
+  - Added measured mechanism description in Section 6 and Section 7.
+  - Added future work sentence to Limitations: `"A more stable AI-alone threshold selection (such as a fixed protocol value, a larger validation split, or seed ensembles) needs its own pre-registered experiment."`
+
+- **4. Compilation Verification:**
+  - Clean `pdflatex` compilation verified (0 errors, 0 undefined references, 18 pages).
