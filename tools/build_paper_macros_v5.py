@@ -135,41 +135,83 @@ put("tfA", tf("A"), "{}"); put("tfB", tf("B"), "{}")
 raw_cv_path = R / "20261112_raw_lstm_cv"
 if (raw_cv_path / "summary.json").is_file():
     raw_cv = J(raw_cv_path / "summary.json")["pooled"]
-    raw_mc = J(raw_cv_path / "raw_lstm_mcnemar_stats.json")["tests"]
     put("rawCvDep", raw_cv["Hybrid + AI-alone path"]["dependability_pct"])
     put("rawCvSec", raw_cv["Hybrid + AI-alone path"]["security_pct"])
-    put("rawCvDepDiff", raw_mc["Dependability"]["diff_pt"])
-    put("rawCvDepP", raw_mc["Dependability"]["p_holm"], "{:.2e}")
-    put("rawCvSecDiff", raw_mc["Security"]["diff_pt"])
-    put("rawCvSecP", raw_mc["Security"]["p_holm"], "{:.3f}")
-    put("rawCvRescueDiff", raw_mc["Sensitivity rescue rate"]["diff_pt"])
-    put("rawCvRescueP", raw_mc["Sensitivity rescue rate"]["p_holm"], "{:.2e}")
-    put("dwtRescueRate", raw_mc["Sensitivity rescue rate"]["ref_pct"])
-    put("rawRescueRate", raw_mc["Sensitivity rescue rate"]["raw_pct"])
-    put("dwtRescueWins", raw_mc["Sensitivity rescue rate"]["ref_only_correct"], "{:d}")
-    put("rawRescueWins", raw_mc["Sensitivity rescue rate"]["raw_only_correct"], "{:d}")
-    put("rawCvDepDiscRef", raw_mc["Dependability"]["ref_only_correct"], "{:d}")
-    put("rawCvDepDiscRaw", raw_mc["Dependability"]["raw_only_correct"], "{:d}")
-    put("rawCvSecDiscRef", raw_mc["Security"]["ref_only_correct"], "{:d}")
-    put("rawCvSecDiscRaw", raw_mc["Security"]["raw_only_correct"], "{:d}")
-    put("rawCvRescueDiscRef", raw_mc["Sensitivity rescue rate"]["ref_only_correct"], "{:d}")
-    put("rawCvRescueDiscRaw", raw_mc["Sensitivity rescue rate"]["raw_only_correct"], "{:d}")
+
+if (raw_cv_path / "round4_stats.json").is_file():
+    r4 = J(raw_cv_path / "round4_stats.json")
+    # 1. Raw vs DWT on Plant-A CV
+    # Primary: Repetition 1 (seed 20261021)
+    r1_dwt = r4["raw_dwt"]["20261021"]
+    put("rawCvDepRepOneDwt", r1_dwt["dep"]["ref_pct"])
+    put("rawCvDepRepOneRaw", r1_dwt["dep"]["raw_pct"])
+    put("rawCvDepRepOneDiff", r1_dwt["dep"]["diff_pt"])
+    put("rawCvDepDiscRef", r1_dwt["dep"]["ref_only_correct"], "{:d}")
+    put("rawCvDepDiscRaw", r1_dwt["dep"]["raw_only_correct"], "{:d}")
+    put("rawCvDepP", r1_dwt["dep"]["p_holm"], "{:.3f}")
+
+    put("rawCvSecRepOneDwt", r1_dwt["sec"]["ref_pct"])
+    put("rawCvSecRepOneRaw", r1_dwt["sec"]["raw_pct"])
+    put("rawCvSecRepOneDiff", r1_dwt["sec"]["diff_pt"])
+    put("rawCvSecDiscRef", r1_dwt["sec"]["ref_only_correct"], "{:d}")
+    put("rawCvSecDiscRaw", r1_dwt["sec"]["raw_only_correct"], "{:d}")
+    put("rawCvSecP", r1_dwt["sec"]["p_holm"], "{:.3f}")
+
+    put("darNeverTripsRepOne", r1_dwt["rescue"]["n"], "{:d}")
+    put("dwtRescueRateRepOne", r1_dwt["rescue"]["ref_pct"])
+    put("rawRescueRateRepOne", r1_dwt["rescue"]["raw_pct"])
+    put("rawCvRescueRepOneDiff", r1_dwt["rescue"]["diff_pt"])
+    put("rawCvRescueDiscRef", r1_dwt["rescue"]["ref_only_correct"], "{:d}")
+    put("rawCvRescueDiscRaw", r1_dwt["rescue"]["raw_only_correct"], "{:d}")
+    put("rawCvRescueP", r1_dwt["rescue"]["p_holm"], "{:.3f}")
+
+    # Seed deltas (descriptive)
+    put("rawCvDepRepTwoDiff", r4["raw_dwt"]["20261022"]["dep"]["diff_pt"])
+    put("rawCvDepRepThreeDiff", r4["raw_dwt"]["20261023"]["dep"]["diff_pt"])
+
+    # Pooled descriptive
+    p_dwt = r4["raw_dwt"]["pooled"]
+    put("rawCvDepDiff", p_dwt["dep"]["diff_pt"])
+    put("rawCvSecDiff", p_dwt["sec"]["diff_pt"])
+    put("dwtRescueRate", p_dwt["rescue"]["ref_pct"])
+    put("rawRescueRate", p_dwt["rescue"]["raw_pct"])
+    put("rawCvRescueDiff", p_dwt["rescue"]["diff_pt"])
+    put("dwtRescueWins", p_dwt["rescue"]["ref_only_correct"], "{:d}")
+    put("rawRescueWins", p_dwt["rescue"]["raw_only_correct"], "{:d}")
+
+    # 2. Raw vs Tuned Harmonic 87T on Plant-A CV Common Set
+    r1_tuned = r4["raw_tuned"]["20261021"]
+    put("rawCvHarmDepRepOneTuned", r1_tuned["dep"]["ref_pct"])
+    put("rawCvHarmDepRepOneRaw", r1_tuned["dep"]["raw_pct"])
+    put("rawCvHarmDepRepOneDiff", r1_tuned["dep"]["diff_pt"])
+    put("rawCvHarmDepDiscTuned", r1_tuned["dep"]["ref_only_correct"], "{:d}")
+    put("rawCvHarmDepDiscRaw", r1_tuned["dep"]["raw_only_correct"], "{:d}")
+    put("rawCvHarmDepP", r1_tuned["dep"]["p_holm"], "{:.3f}")
+
+    put("rawCvHarmSecRepOneTuned", r1_tuned["sec"]["ref_pct"])
+    put("rawCvHarmSecRepOneRaw", r1_tuned["sec"]["raw_pct"])
+    put("rawCvHarmSecRepOneDiff", r1_tuned["sec"]["diff_pt"])
+    put("rawCvHarmSecDiscTuned", r1_tuned["sec"]["ref_only_correct"], "{:d}")
+    put("rawCvHarmSecDiscRaw", r1_tuned["sec"]["raw_only_correct"], "{:d}")
+    put("rawCvHarmSecP", r1_tuned["sec"]["p_holm"], "{:.3f}")
+
+    # Pooled descriptive vs Tuned Harmonic
+    p_tuned = r4["raw_tuned"]["pooled"]
+    put("rawCvHarmDepTuned", p_tuned["dep"]["ref_pct"])
+    put("rawCvHarmDepRaw", p_tuned["dep"]["raw_pct"])
+    put("rawCvHarmDepDiff", p_tuned["dep"]["diff_pt"])
+    put("rawCvHarmSecTuned", p_tuned["sec"]["ref_pct"])
+    put("rawCvHarmSecRaw", p_tuned["sec"]["raw_pct"])
+    put("rawCvHarmSecDiff", p_tuned["sec"]["diff_pt"])
+
+    # 3. DWT vs Tuned Harmonic Common Set
+    p_dwt_tuned = r4["dwt_tuned"]["pooled"]
+    put("cvHybCommonDep", p_dwt_tuned["dep"]["raw_pct"])
+
+# Difference between textbook 87T and DWT relay on security (first repetition, table 6.3)
+put("mcPSecDiff", 99.40 - 99.14, "{:.2f}")
 
 raw_fin_path = R / "20261112_raw_lstm_final"
-if (raw_fin_path / "d_raw2_stats.json").is_file():
-    d_raw2 = J(raw_fin_path / "d_raw2_stats.json")
-    h_cv = d_raw2["harm_tests_holm2"]
-    t_dep = h_cv["Plant-A CV Dependability vs Tuned Harmonic 87T"]
-    t_sec = h_cv["Plant-A CV Security vs Tuned Harmonic 87T"]
-    put("rawCvHarmDepTuned", t_dep["ref_pct"])
-    put("rawCvHarmDepRaw", t_dep["raw_pct"])
-    put("rawCvHarmDepDiff", t_dep["diff_pt"])
-    put("rawCvHarmDepP", t_dep["p_holm"], "{:.2e}")
-    put("rawCvHarmSecTuned", t_sec["ref_pct"])
-    put("rawCvHarmSecRaw", t_sec["raw_pct"])
-    put("rawCvHarmSecDiff", t_sec["diff_pt"])
-    put("rawCvHarmSecP", t_sec["p_holm"], "{:.3f}")
-
 if (raw_fin_path / "rescore_checks_stats.json").is_file():
     resc = J(raw_fin_path / "rescore_checks_stats.json")
     t_res = resc["check1_transfer_rescore"]
@@ -275,15 +317,19 @@ head = [r"\begin{tabular}{@{}llrrrrr@{}}\toprule", r"Model & Mode & Parameters &
 raw_tab = [
     r"\begin{table}[t]",
     r"\centering",
-    r"\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (\rawWinLenMs\,ms), and decision timing.}",
+    r"\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (\rawWinLenMs\,ms), and decision timing. Plant-A CV statistical tests evaluate the first repetition (seed 20261021) without pseudo-replication; pooled 15-fold metrics are descriptive.}",
     r"\label{tab:raw_ablation}",
     r"\begin{tabular}{@{}llrrrrr@{}}",
     r"\toprule",
     r"Dataset & Metric & DWT Hybrid (\%) & Raw Hybrid (\%) & Diff (pt) & Discordant & $p_{\mathrm{Holm}}$ \\",
     r"\midrule",
-    r"Plant~A CV (\cvNfold{} folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & \rawCvDepDiscRef{} vs.\ \rawCvDepDiscRaw & \rawCvDepP \\",
-    r"                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & \rawCvSecDiscRef{} vs.\ \rawCvSecDiscRaw & \rawCvSecP \\",
-    r"                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw & \rawCvRescueP \\",
+    r"Plant~A CV (rep.~1)   & Dependability & \rawCvDepRepOneDwt & \rawCvDepRepOneRaw & +\rawCvDepRepOneDiff & \rawCvDepDiscRef{} vs.\ \rawCvDepDiscRaw & \rawCvDepP \\",
+    r"                      & Security      & \rawCvSecRepOneDwt & \rawCvSecRepOneRaw & \rawCvSecRepOneDiff & \rawCvSecDiscRef{} vs.\ \rawCvSecDiscRaw & \rawCvSecP \\",
+    r"                      & Sensitivity rescues ($n=\darNeverTripsRepOne$) & \dwtRescueRateRepOne & \rawRescueRateRepOne & \rawCvRescueRepOneDiff & \rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw & \rawCvRescueP \\",
+    r"\midrule",
+    r"Plant~A CV (pooled)   & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & --- & --- \\",
+    r"                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & --- & --- \\",
+    r"                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & --- & --- \\",
     r"\midrule",
     r"Plant-A OOD ($n=\oodN$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & \rawOodDepDiscRef{} vs.\ \rawOodDepDiscRaw & \rawOodDepP \\",
     r"                      & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & \rawOodSecDiscRef{} vs.\ \rawOodSecDiscRaw & \rawOodSecP \\",

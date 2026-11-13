@@ -1143,14 +1143,48 @@
 - **Compilation Verification:**
   - Clean compile with `pdflatex`: 0 errors, 0 warnings, 0 undefined references; 17 pages.
 
+### 2026-11-13 15:40 - Deviation: Pseudo-Replication in Pooled CV McNemar Tests
 
+- **Problem:** The D-AR, Step 2, and D-RAW2 Plant-A CV McNemar tests pooled (seed, fold, trace) rows across all 3 seeds ($3 \times 1,251$ faults and $3 \times 1,987$ healthy traces), causing each physical trace to appear three times (pseudo-replication; p-values artificially small). The paper's own established convention (Section 6, Table 6.3 / Table C: "the first repetition, which the paired test uses") avoids this.
+- **Rule (Fixed Now, Before Computing):**
+  - **Primary Test:** For every Plant-A CV paired comparison, the primary statistical test is evaluated on the **first repetition only** (seed `20261021`, 5 folds, each trace evaluated exactly once), using exact McNemar tests with the pre-registered Holm families:
+    1. **Raw Hybrid vs DWT Hybrid:** Dependability, Security, Sensitivity rescue rate (Holm-Bonferroni over 3).
+    2. **Raw Hybrid vs Tuned Harmonic 87T:** Dependability, Security (Holm-Bonferroni over 2).
+    3. **DWT Hybrid vs Tuned Harmonic 87T:** As in N6c (first repetition, common set).
+    4. **D-AR A7 Classifier Ablation:** Sensitivity-missed set, 6 comparisons against deployed LSTM (Holm-Bonferroni over 6).
+  - **Descriptive Reporting:** Each seed is also computed and reported separately (descriptive). Pooled-over-seeds numbers may remain only as descriptive aggregate percentages across the 15 fold-models, never accompanied by a pooled p-value.
+  - **Verdicts and Reporting:** Any significance call ($\alpha = 0.05$) that flips under the un-replicated first repetition is explicitly logged and reported as flipped; paper text follows the first-repetition result.
+  - **Unchanged:** Plant B zero-shot and Plant-A OOD tests (each evaluated once on a single final model) remain unchanged.
 
+### 2026-11-13 15:45 - Recomputed First-Repetition Results and Significance Flips (Round 4)
 
+- **Execution:** Recomputed all Plant-A CV McNemar tests on the un-replicated first repetition (seed `20261021`, 5 folds, $n=1,251$ internal faults, $n=1,987$ external disturbances, $n=135$ sensitivity-missed faults) using exact McNemar tests with pre-registered Holm-Bonferroni correction families. Seed-wise and pooled-across-seeds figures recorded descriptively. Output stored in `runs/20261112_raw_lstm_cv/round4_stats.json`.
 
+- **Primary Statistical Test Results (First Repetition, Seed 20261021):**
+  1. **Raw Hybrid vs. DWT Hybrid (Plant-A CV, Holm over 3):**
+     - Dependability: DWT 93.92% (1,175/1,251) vs. Raw 94.16% (1,178/1,251), diff +0.24 pt, discordant 40 vs. 43, $p = 0.826$, $p_{\text{Holm}} = 1.000$. **FLIPPED:** was significant in pooled ($p = 1.44 \times 10^{-6}$); now **NOT SIGNIFICANT**.
+     - Security: DWT 99.14% (1,970/1,987) vs. Raw 98.74% (1,962/1,987), diff -0.40 pt, discordant 22 vs. 14, $p = 0.243$, $p_{\text{Holm}} = 0.729$. **NOT SIGNIFICANT** (matches pooled conclusion).
+     - Sensitivity Rescue Rate: DWT 50.37% (68/135) vs. Raw 46.67% (63/135), diff -3.70 pt, discordant 40 vs. 35, $p = 0.644$, $p_{\text{Holm}} = 1.000$. **FLIPPED:** was significant in pooled ($+13.58$ pt, $p = 2.17 \times 10^{-4}$); now **NOT SIGNIFICANT**.
+     - *Seed-level inspection:* Seed 1 dep diff +0.24 pt ($p=0.826$), Seed 2 dep diff -0.48 pt ($p=0.512$), Seed 3 dep diff +6.31 pt ($p = 1.59 \times 10^{-20}$). The pooled dependability gain (+2.03 pt) was driven entirely by Seed 3.
+  2. **Raw Hybrid vs. Tuned Harmonic 87T (Plant-A CV Common Set, $n=1,239$ faults, $n=1,970$ healthy, Holm over 2):**
+     - Dependability: Tuned 92.98% (1,152/1,239) vs. Raw 94.19% (1,167/1,239), diff +1.21 pt, discordant 38 vs. 53, $p = 0.142$, $p_{\text{Holm}} = 0.284$. **FLIPPED:** was significant in pooled ($+2.26$ pt, $p = 4.69 \times 10^{-8}$); now **NOT SIGNIFICANT**.
+     - Security: Tuned 99.04% (1,951/1,970) vs. Raw 98.73% (1,945/1,970), diff -0.30 pt, discordant 23 vs. 17, $p = 0.430$, $p_{\text{Holm}} = 0.430$. **NOT SIGNIFICANT** (matches pooled conclusion).
+  3. **DWT Hybrid vs. Tuned Harmonic 87T (Plant-A CV Common Set, Holm over 2):**
+     - Dependability: Tuned 92.98% vs. DWT 93.87% (1,163/1,239), diff +0.89 pt, discordant 25 vs. 36, $p = 0.200$, $p_{\text{Holm}} = 0.400$. **NOT SIGNIFICANT**.
+     - Security: Tuned 99.04% vs. DWT 99.14% (1,953/1,970), diff +0.10 pt, discordant 17 vs. 19, $p = 0.868$, $p_{\text{Holm}} = 0.868$. **NOT SIGNIFICANT**.
+     - *Descriptive Pooled:* Tuned 92.79% vs. DWT 92.95% (+0.16 pt, discordant 104 vs. 110, $p = 0.733$); security 98.93% vs. 98.95% (+0.02 pt, discordant 53 vs. 54, $p = 1.000$).
+  4. **D-AR A7 Classifier Sensitivity Rescues ($n=135$, Holm over 6 vs. Deployed LSTM):**
+     - Deployed LSTM: 50.37% (68/135).
+     - Wavelet-SVM: 0.00% (0/135), diff -50.37 pt, discordant 68 vs. 0, $p_{\text{Holm}} = 4.07 \times 10^{-20}$ (Significantly worse).
+     - Wavelet-RF: 50.37% (68/135), diff 0.00 pt, discordant 14 vs. 14, $p_{\text{Holm}} = 1.000$. **FLIPPED:** was significant in pooled; now **NOT SIGNIFICANT**.
+     - Wavelet-ANN: 53.33% (72/135), diff +2.96 pt, discordant 11 vs. 15, $p_{\text{Holm}} = 1.000$. **FLIPPED:** was significant in pooled; now **NOT SIGNIFICANT**.
+     - 1D-CNN: 65.93% (89/135), diff +15.56 pt, discordant 1 vs. 22, $p_{\text{Holm}} = 2.86 \times 10^{-5}$ (Significantly higher). Unchanged.
+     - Wavelet-GRU: 51.85% (70/135), diff +1.48 pt, discordant 8 vs. 10, $p_{\text{Holm}} = 1.000$. **FLIPPED:** was significant in pooled; now **NOT SIGNIFICANT**.
+     - Standalone LSTM: 40.74% (55/135), diff -9.63 pt, discordant 22 vs. 9, $p_{\text{Holm}} = 0.118$. **NOT SIGNIFICANT**.
 
-
-
-
-
-
+- **Paper Text & Macro Updates:**
+  - `tools/build_paper_macros_v5.py`: Updated to export first-repetition macros for primary hypothesis testing and retain pooled macros for descriptive summaries. Generated 256 macros in `paper_epsr/generated/results_macros.tex`.
+  - `paper_epsr/generated/table_raw_ablation.tex`: Updated to present both `Plant~A CV (rep.~1)` with discordant counts and $p_{\text{Holm}}$, and `Plant~A CV (pooled)` with descriptive percentages.
+  - `paper_epsr/main.tex` and `paper_epsr/framing_draft.tex`: Updated Abstract, Line ~111, Section 6 ablation text, and Conclusion to report the first-repetition results accurately ("higher, not statistically significant" where flips occurred).
+  - Clean `pdflatex` compilation verified (0 errors, 0 warnings, 17 pages).
 

@@ -1,14 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (\rawWinLenMs\,ms), and decision timing.}
+\caption{Ablation of input representation: deployed DWT-LSTM vs.\ 3-channel raw-current LSTM under the identical dual-path supervisory logic, receptive field (\rawWinLenMs\,ms), and decision timing. Plant-A CV statistical tests evaluate the first repetition (seed 20261021) without pseudo-replication; pooled 15-fold metrics are descriptive.}
 \label{tab:raw_ablation}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 Dataset & Metric & DWT Hybrid (\%) & Raw Hybrid (\%) & Diff (pt) & Discordant & $p_{\mathrm{Holm}}$ \\
 \midrule
-Plant~A CV (\cvNfold{} folds) & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & \rawCvDepDiscRef{} vs.\ \rawCvDepDiscRaw & \rawCvDepP \\
-                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & \rawCvSecDiscRef{} vs.\ \rawCvSecDiscRaw & \rawCvSecP \\
-                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & \rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw & \rawCvRescueP \\
+Plant~A CV (rep.~1)   & Dependability & \rawCvDepRepOneDwt & \rawCvDepRepOneRaw & +\rawCvDepRepOneDiff & \rawCvDepDiscRef{} vs.\ \rawCvDepDiscRaw & \rawCvDepP \\
+                      & Security      & \rawCvSecRepOneDwt & \rawCvSecRepOneRaw & \rawCvSecRepOneDiff & \rawCvSecDiscRef{} vs.\ \rawCvSecDiscRaw & \rawCvSecP \\
+                      & Sensitivity rescues ($n=\darNeverTripsRepOne$) & \dwtRescueRateRepOne & \rawRescueRateRepOne & \rawCvRescueRepOneDiff & \rawCvRescueDiscRef{} vs.\ \rawCvRescueDiscRaw & \rawCvRescueP \\
+\midrule
+Plant~A CV (pooled)   & Dependability & \cvHybDep & \rawCvDep & +\rawCvDepDiff & --- & --- \\
+                      & Security      & \cvHybSec & \rawCvSec & \rawCvSecDiff & --- & --- \\
+                      & Sensitivity rescues ($n=\darNeverTrips$) & \dwtRescueRate & \rawRescueRate & +\rawCvRescueDiff & --- & --- \\
 \midrule
 Plant-A OOD ($n=\oodN$) & Dependability & \rawOodDepDwt & \rawOodDepRaw & +\rawOodDepDiff & \rawOodDepDiscRef{} vs.\ \rawOodDepDiscRaw & \rawOodDepP \\
                       & Security      & \rawOodSecDwt & \rawOodSecRaw & \rawOodSecDiff & \rawOodSecDiscRef{} vs.\ \rawOodSecDiscRaw & \rawOodSecP \\
