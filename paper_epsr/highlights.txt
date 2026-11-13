@@ -1,5 +1,5 @@
 Dual-path relay: 87T-gated LSTM confirmation plus persistence-filtered AI-alone trip
 Leak-free protocol: trace-grouped CV, validation-only thresholds, OOD scored once
 Matches textbook 87T security; exceeds its dependability but equals tuned 87T
-Raw-current LSTM is more dependable in same logic; wavelet front-end not needed
+Raw-current LSTM not significantly different; wavelet front-end not shown necessary
 Cross-plant transfer gap on plant B; training on both plants restores security

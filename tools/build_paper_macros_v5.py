@@ -166,8 +166,13 @@ if (raw_cv_path / "round4_stats.json").is_file():
     put("rawCvRescueP", r1_dwt["rescue"]["p_holm"], "{:.3f}")
 
     # Seed deltas (descriptive)
-    put("rawCvDepRepTwoDiff", r4["raw_dwt"]["20261022"]["dep"]["diff_pt"])
-    put("rawCvDepRepThreeDiff", r4["raw_dwt"]["20261023"]["dep"]["diff_pt"])
+    s1_diff = r4["raw_dwt"]["20261021"]["dep"]["diff_pt"]
+    s2_diff = r4["raw_dwt"]["20261022"]["dep"]["diff_pt"]
+    s3_diff = r4["raw_dwt"]["20261023"]["dep"]["diff_pt"]
+    put("rawCvDepRepTwoDiff", s2_diff)
+    put("rawCvDepRepThreeDiff", s3_diff)
+    put("rawCvSeedDepDiffMin", min(s1_diff, s2_diff, s3_diff))
+    put("rawCvSeedDepDiffMax", max(s1_diff, s2_diff, s3_diff))
 
     # Pooled descriptive
     p_dwt = r4["raw_dwt"]["pooled"]
@@ -207,6 +212,9 @@ if (raw_cv_path / "round4_stats.json").is_file():
     # 3. DWT vs Tuned Harmonic Common Set
     p_dwt_tuned = r4["dwt_tuned"]["pooled"]
     put("cvHybCommonDep", p_dwt_tuned["dep"]["raw_pct"])
+    put("darDwtCvHarmDepDiff", p_dwt_tuned["dep"]["diff_pt"])
+    r1_dwt_tuned = r4["dwt_tuned"]["20261021"]
+    put("darDwtCvHarmDepRepOneDiff", r1_dwt_tuned["dep"]["diff_pt"])
 
 # Difference between textbook 87T and DWT relay on security (first repetition, table 6.3)
 put("mcPSecDiff", 99.40 - 99.14, "{:.2f}")

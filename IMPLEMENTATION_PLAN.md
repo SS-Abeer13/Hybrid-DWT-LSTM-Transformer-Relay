@@ -1188,3 +1188,43 @@
   - `paper_epsr/main.tex` and `paper_epsr/framing_draft.tex`: Updated Abstract, Line ~111, Section 6 ablation text, and Conclusion to report the first-repetition results accurately ("higher, not statistically significant" where flips occurred).
   - Clean `pdflatex` compilation verified (0 errors, 0 warnings, 17 pages).
 
+### 2026-11-13 16:05 - Round 5: Wording Compliance, Diagnostic on Seed-3 Gap, and Limitations on Training-Seed Sensitivity
+
+- **Execution:** Addressed all Round 5 editorial, statistical phrasing, and diagnostic requirements across the manuscript, macro generators, and highlights.
+
+- **Highlights (`paper_epsr/highlights.txt`):**
+  - Updated bullet 4 to: `"Raw-current LSTM not significantly different; wavelet front-end not shown necessary"` (83 characters, $\le 85$ characters).
+
+- **Wording Standardisation across Abstract, Section 6, Limitations, and Conclusion:**
+  - Where a statistical comparison is not significant, phrasing was strictly standardised to `"not significantly different (diff X pt, p=...)"`; all occurrences of `"matches"`, `"equivalent"`, `"equal"`, and `"indistinguishable"` in comparisons were eliminated.
+  - Replaced `"wavelet front-end is not required"` with `"wavelet front-end is not shown to be necessary"` (Step 2 rule 2 pre-registered phrasing).
+  - Removed contradictory `"higher dependability ... not significant"` phrasing in the Conclusion.
+  - Added `"(one trained model per front-end)"` to all Plant-B raw-vs-DWT comparisons in the Abstract, Section 6, and Conclusion.
+  - In Section 6, added the note that Plant-A CV per-seed raw-vs-DWT dependability differences ranged from `\rawCvSeedDepDiffMin`\,pt ($-0.48$\,pt) to `+\rawCvSeedDepDiffMax`\,pt ($+6.31$\,pt), so single-model differences on Plant B may reflect training-seed variation rather than systematic advantage.
+  - Abstract length verified: 246 words ($< 250$ word limit for EPSR).
+
+- **Diagnostic (Descriptive): Plant-A CV Per-Seed Performance & Seed-3 Gap Analysis:**
+  - **Seed 1 (`20261021`, $n=1,251$ internal faults, $n=1,987$ external disturbances, $n=135$ sensitivity-missed faults):**
+    - DWT Hybrid: Dependability = $93.92\%$ (1,175/1,251), Security = $99.14\%$ (1,970/1,987), Sensitivity Rescues = $50.37\%$ (68/135).
+    - Raw Hybrid: Dependability = $94.16\%$ (1,178/1,251), Security = $98.74\%$ (1,962/1,987), Sensitivity Rescues = $46.67\%$ (63/135).
+    - Delta (Raw $-$ DWT): Dependability $+0.24\text{ pt}$ ($p=0.826$, n.s.), Security $-0.40\text{ pt}$ ($p=0.243$, n.s.), Rescues $-3.70\text{ pt}$ ($p=0.644$, n.s.).
+  - **Seed 2 (`20261022`):**
+    - DWT Hybrid: Dependability = $94.24\%$ (1,179/1,251), Security = $98.69\%$ (1,961/1,987), Sensitivity Rescues = $57.78\%$ (78/135).
+    - Raw Hybrid: Dependability = $93.76\%$ (1,173/1,251), Security = $98.74\%$ (1,962/1,987), Sensitivity Rescues = $48.15\%$ (65/135).
+    - Delta (Raw $-$ DWT): Dependability $-0.48\text{ pt}$ ($p=0.512$, n.s.), Security $+0.05\text{ pt}$ ($p=1.000$, n.s.), Rescues $-9.63\text{ pt}$ ($p=0.066$, n.s.).
+  - **Seed 3 (`20261023`):**
+    - DWT Hybrid: Dependability = $90.81\%$ (1,136/1,251), Security = $99.04\%$ (1,968/1,987), Sensitivity Rescues = $20.00\%$ (27/135).
+    - Raw Hybrid: Dependability = $97.12\%$ (1,215/1,251), Security = $98.69\%$ (1,961/1,987), Sensitivity Rescues = $74.07\%$ (100/135).
+    - Delta (Raw $-$ DWT): Dependability $+6.31\text{ pt}$ ($p=1.59 \times 10^{-20}$, sig), Security $-0.35\text{ pt}$ ($p=0.360$, n.s.), Rescues $+54.07\text{ pt}$ ($p=5.44 \times 10^{-19}$, sig).
+  - **Diagnosis of Seed-3 Gap:**
+    Both models contributed roughly equally in opposite directions to the $+6.31\text{ pt}$ gap on seed 3:
+    - The DWT model experienced a $-3.11\text{ to }-3.43\text{ pt}$ drop in dependability (from $93.92\% / 94.24\%$ down to $90.81\%$), driven by a collapse in sensitivity rescues from $50.37\% / 57.78\%$ down to $20.00\%$ ($27/135$).
+    - The Raw model experienced a $+2.96\text{ to }+3.36\text{ pt}$ gain in dependability (from $94.16\% / 93.76\%$ up to $97.12\%$), driven by a surge in sensitivity rescues from $46.67\% / 48.15\%$ up to $74.07\%$ ($100/135$).
+    - Thus, both architectures exhibited sensitivity to seed 3; neither model alone drove the divergence.
+
+- **Limitations Sentence Added:**
+  - Added sentence to Section 7 (Limitations): `"Cross-validation performance exhibits sensitivity to the random training seed: the per-seed raw-vs-DWT dependability difference ranged from \rawCvSeedDepDiffMin\,pt to +\rawCvSeedDepDiffMax\,pt, indicating that single-model evaluations carry non-negligible training-seed variance."`
+
+- **Compilation Verification:**
+  - `paper_epsr/main.pdf` compiled cleanly with `pdflatex`: 0 errors, 0 warnings, 18 pages.
+
