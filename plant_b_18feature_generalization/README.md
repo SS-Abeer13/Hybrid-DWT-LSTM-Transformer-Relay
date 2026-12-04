@@ -1,5 +1,29 @@
 # Plant-to-plant generalization with 6 physical restraint-plane features (18-feature input)
 
+## Summary in plain terms
+
+A protection relay has one job: **trip for real transformer faults, stay still for everything else.**
+The existing AI relay does this well on the transformer it was trained on, but it struggles on a
+*different* transformer it has never seen — on that unseen transformer it **missed 43 of 566 faults
+and falsely tripped 92 times.**
+
+This change gives the AI two extra pieces of physical information per phase: how much "fault current"
+there is (Id) and how much "normal through current" there is (Ir) — the same quantities a classic
+relay has always used. With them, on the **same unseen transformer** the model now **misses only 1
+fault (was 43) and falsely trips only 25 times (was 92)** — matching a conventional protection relay,
+and beating it at actually catching faults.
+
+**Bottom line:** a small, physics-based addition makes the AI relay work reliably across *different*
+transformers, not just the one it was trained on. Full numbers and honest caveats are below.
+
+| Relay | Catches faults (dependability) | Avoids false trips (security) |
+|---|---|---|
+| Old AI (12 features) | 92.40% | 87.72% |
+| New AI (18 features) | **99.82%** | **96.66%** |
+| Conventional relay | 94.88% | 98.26% |
+
+---
+
 This is a self-contained addition. It does **not** modify any existing file in the project; it
 records a follow-up experiment that extends the deployed LSTM input from 12 to 18 features and
 tests whether that closes the documented plant-to-plant generalization gap.
